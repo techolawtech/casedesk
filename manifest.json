@@ -1,0 +1,18 @@
+{
+  "name": "สมุดนัดความ - CaseDesk",
+  "short_name": "สมุดนัดความ",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#172033",
+  "theme_color": "#172033",
+  "icons": [
+    {
+      "src": "icon.png",
+      "sizes": "192x192 512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
