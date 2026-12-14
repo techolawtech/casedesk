@@ -1,0 +1,1887 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>CaseDesk Mobile — สมุดนัดคดีทนายความ</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Prompt & Sarabun -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600;700&family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Sarabun"', 'sans-serif'],
+                        display: ['"Prompt"', 'sans-serif'],
+                    },
+                    colors: {
+                        slate: {
+                            850: '#172033',
+                            900: '#0F172A',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Sarabun', sans-serif;
+            background-color: #E2E8F0;
+            color: #0F172A;
+            -webkit-tap-highlight-color: transparent;
+        }
+        h1, h2, h3, h4, .font-prompt {
+            font-family: 'Prompt', sans-serif;
+        }
+        /* Hide scrollbars inside mobile frame while keeping scroll */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+        /* Bottom sheet slide-up animation */
+        @keyframes slideUp {
+            from { transform: translateY(100%); opacity: 0.5; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+        .animate-slide-up {
+            animation: slideUp 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+        /* Mobile container responsive frame */
+        @media (min-width: 480px) {
+            body {
+                padding-top: 1.25rem;
+                padding-bottom: 1.25rem;
+                display: flex;
+                justify-content: center;
+                align-items: flex-start;
+                min-height: 100dvh;
+            }
+            #app-shell {
+                max-width: 440px;
+                width: 100%;
+                height: calc(100dvh - 2.5rem);
+                min-height: 700px;
+                max-height: 920px;
+                border-radius: 2rem;
+                box-shadow: 0 25px 50px -12px rgba(15, 23, 42, 0.25), 0 0 0 1px rgba(15, 23, 42, 0.08);
+                overflow: hidden;
+            }
+        }
+        @media (max-width: 479px) {
+            #app-shell {
+                width: 100%;
+                height: 100dvh;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ==================== MOBILE APP SHELL ==================== -->
+    <div id="app-shell" class="bg-slate-100 flex flex-col relative mx-auto">
+
+        <!-- 1. STICKY TOP APP BAR -->
+        <header class="bg-slate-850 text-white px-4 pt-3.5 pb-3 shrink-0 z-20 shadow-sm">
+            <div class="flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-9 h-9 rounded-xl bg-orange-600 flex items-center justify-center shadow-inner font-prompt font-bold text-white text-sm tracking-tight">
+                        CD
+                    </div>
+                    <div>
+                        <h1 class="font-prompt font-semibold text-base leading-tight tracking-tight text-white">CaseDesk</h1>
+                        <p class="text-[11px] text-slate-300 leading-tight">สมุดนัดความ</p>
+                    </div>
+                </div>
+
+                <div class="flex items-center gap-1.5">
+                    <button onclick="toggleSearchBar()" id="btn-toggle-search" aria-label="ค้นหา" title="ค้นหา"
+                        class="w-9 h-9 rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-95 flex items-center justify-center text-slate-200 transition-all">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+                        </svg>
+                    </button>
+                    <button onclick="exportBackupJSON()" aria-label="สำรองข้อมูล Export JSON" title="สำรองข้อมูล (Export JSON)"
+                        class="w-9 h-9 rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-95 flex items-center justify-center text-slate-200 transition-all">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
+                        </svg>
+                    </button>
+                    <button onclick="document.getElementById('file-import-json').click()" aria-label="นำเข้าข้อมูล Import JSON" title="นำเข้าข้อมูล (Import JSON)"
+                        class="w-9 h-9 rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-95 flex items-center justify-center text-slate-200 transition-all">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Collapsible Quick Search Bar -->
+            <div id="top-search-container" class="hidden mt-3 pt-2.5 border-t border-slate-700/80">
+                <div class="relative">
+                    <svg class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+                    </svg>
+                    <input type="text" id="global-search-input" oninput="handleSearch(this.value)"
+                        placeholder="ค้นหาเลขคดีดำ/แดง, ชื่อศาล, ลูกความ, ทนายคู่ความ..."
+                        class="w-full bg-slate-800 text-white placeholder-slate-400 text-sm pl-9 pr-8 py-2 rounded-xl border border-slate-700 focus:outline-none focus:border-orange-500">
+                    <button onclick="clearSearch()" id="btn-clear-search" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <!-- 2. SCROLLABLE MAIN CONTENT AREA -->
+        <main id="main-scroll-area" class="flex-1 overflow-y-auto no-scrollbar pb-24">
+
+            <!-- ==================== TAB 1: CALENDAR VIEW ==================== -->
+            <section id="tab-calendar" class="p-3.5 space-y-3.5">
+                
+                <!-- Monthly Calendar Card -->
+                <div class="bg-white rounded-2xl shadow-xs border border-slate-200/80 overflow-hidden">
+                    <!-- Month Navigation Header -->
+                    <div class="px-4 py-3 flex items-center justify-between border-b border-slate-100">
+                        <div class="flex items-center gap-2">
+                            <h2 id="cal-month-title" class="font-prompt font-bold text-base text-slate-900">ธันวาคม 2569</h2>
+                            <button onclick="jumpToToday()" class="px-2 py-0.5 text-[11px] font-prompt font-semibold rounded-md bg-orange-50 text-orange-700 border border-orange-200 active:scale-95 transition-transform">
+                                วันนี้
+                            </button>
+                        </div>
+                        <div class="flex items-center gap-1">
+                            <button onclick="shiftMonth(-1)" class="w-8 h-8 rounded-xl bg-slate-50 hover:bg-slate-100 active:scale-95 flex items-center justify-center text-slate-700 border border-slate-200/70">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/>
+                                </svg>
+                            </button>
+                            <button onclick="shiftMonth(1)" class="w-8 h-8 rounded-xl bg-slate-50 hover:bg-slate-100 active:scale-95 flex items-center justify-center text-slate-700 border border-slate-200/70">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Day Names -->
+                    <div class="grid grid-cols-7 text-center text-[11px] font-prompt font-semibold text-slate-400 py-2 bg-slate-50/70 border-b border-slate-100">
+                        <div class="text-rose-500">อา</div>
+                        <div>จ</div>
+                        <div>อ</div>
+                        <div>พ</div>
+                        <div>พฤ</div>
+                        <div>ศ</div>
+                        <div class="text-slate-600">ส</div>
+                    </div>
+
+                    <!-- Calendar Days Grid -->
+                    <div id="cal-days-grid" class="grid grid-cols-7 gap-y-1 p-2">
+                        <!-- Rendered via JS -->
+                    </div>
+
+                    <!-- Legend Footer -->
+                    <div class="px-3.5 py-2 bg-slate-50 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-500">
+                        <div class="flex items-center gap-3">
+                            <span class="flex items-center gap-1"><i class="w-2 h-2 rounded-full bg-orange-500 inline-block"></i> นัดศาล</span>
+                            <span class="flex items-center gap-1"><i class="w-2 h-2 rounded-full bg-rose-500 inline-block"></i> วันครบกำหนด</span>
+                        </div>
+                        <span class="text-[10px] text-slate-400">แตะวันที่เพื่อดูรายการ</span>
+                    </div>
+                </div>
+
+                <!-- Selected Date Agenda Section -->
+                <div>
+                    <div class="flex items-center justify-between px-1 mb-2">
+                        <div>
+                            <span class="text-[11px] font-prompt font-medium text-slate-500 block">รายการนัดประจำวันที่</span>
+                            <h3 id="selected-date-heading" class="font-prompt font-bold text-base text-slate-900">14/12/2569</h3>
+                        </div>
+                        <span id="selected-date-count" class="px-2.5 py-1 rounded-full text-xs font-prompt font-semibold bg-slate-200/80 text-slate-700">0 รายการ</span>
+                    </div>
+
+                    <div id="selected-date-list" class="space-y-2.5">
+                        <!-- Rendered via JS -->
+                    </div>
+                </div>
+            </section>
+
+            <!-- ==================== TAB 2: CASES LIST VIEW ==================== -->
+            <section id="tab-cases" class="hidden p-3.5 space-y-3">
+                
+                <!-- Role Filter Segmented Pills -->
+                <div class="bg-white p-1 rounded-xl border border-slate-200/80 grid grid-cols-3 gap-1 shadow-2xs">
+                    <button onclick="setRoleFilter('all')" id="filter-role-all"
+                        class="py-1.5 px-2 rounded-lg text-xs font-prompt font-semibold transition-all">
+                        ทั้งหมด
+                    </button>
+                    <button onclick="setRoleFilter('plaintiff')" id="filter-role-plaintiff"
+                        class="py-1.5 px-2 rounded-lg text-xs font-prompt font-semibold transition-all">
+                        ฝ่ายโจทก์
+                    </button>
+                    <button onclick="setRoleFilter('defendant')" id="filter-role-defendant"
+                        class="py-1.5 px-2 rounded-lg text-xs font-prompt font-semibold transition-all">
+                        ฝ่ายจำเลย
+                    </button>
+                </div>
+
+                <!-- Cases List Container -->
+                <div id="cases-list-container" class="space-y-3">
+                    <!-- Rendered via JS -->
+                </div>
+            </section>
+
+            <!-- ==================== TAB 3: UPCOMING TIMELINE VIEW ==================== -->
+            <section id="tab-upcoming" class="hidden p-3.5 space-y-3">
+                <div class="flex items-center justify-between px-1">
+                    <div>
+                        <h2 class="font-prompt font-bold text-base text-slate-900">นัดหมายและครบกำหนดถัดไป</h2>
+                        <p class="text-xs text-slate-500">เรียงตามลำดับวันที่จากทุกแฟ้มคดี</p>
+                    </div>
+                    <span id="upcoming-total-badge" class="px-2.5 py-1 rounded-full text-xs font-prompt font-semibold bg-orange-100 text-orange-800">0</span>
+                </div>
+
+                <div id="upcoming-timeline-container" class="space-y-2.5">
+                    <!-- Rendered via JS -->
+                </div>
+            </section>
+
+        </main>
+
+        <!-- 3. FLOATING ACTION BUTTON (+ เพิ่มคดีใหม่) -->
+        <button onclick="openCaseFormModal()"
+            class="absolute bottom-20 right-4 z-20 flex items-center gap-1.5 bg-orange-600 hover:bg-orange-700 active:scale-95 text-white font-prompt font-semibold text-sm px-4 py-3 rounded-full shadow-lg shadow-orange-600/30 transition-all">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"/>
+            </svg>
+            <span>เพิ่มคดีใหม่</span>
+        </button>
+
+        <!-- 4. FIXED BOTTOM NAVIGATION BAR (3 TABS) -->
+        <nav class="bg-white border-t border-slate-200 px-2 py-1.5 shrink-0 z-20 grid grid-cols-3 gap-1">
+            <button onclick="switchTab('calendar')" id="nav-tab-calendar"
+                class="flex flex-col items-center justify-center py-1.5 rounded-xl transition-colors">
+                <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+                </svg>
+                <span class="text-[11px] font-prompt font-semibold">ปฏิทิน</span>
+            </button>
+
+            <button onclick="switchTab('cases')" id="nav-tab-cases"
+                class="flex flex-col items-center justify-center py-1.5 rounded-xl transition-colors relative">
+                <div class="relative">
+                    <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-6l-2-2H5a2 2 0 00-2 2z"/>
+                    </svg>
+                    <span id="badge-cases-count" class=" -top-1 -right-2.5 absolute px-1 min-w-[16px] h-4 rounded-full bg-slate-800 text-white text-[9px] font-bold flex items-center justify-center">0</span>
+                </div>
+                <span class="text-[11px] font-prompt font-semibold">แฟ้มคดี</span>
+            </button>
+
+            <button onclick="switchTab('upcoming')" id="nav-tab-upcoming"
+                class="flex flex-col items-center justify-center py-1.5 rounded-xl transition-colors">
+                <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                </svg>
+                <span class="text-[11px] font-prompt font-semibold">นัดเร็วๆ นี้</span>
+            </button>
+        </nav>
+
+        <!-- ==================== BOTTOM SHEET 1: CASE DETAIL & TIMELINE ==================== -->
+        <div id="sheet-case-detail" class="hidden absolute inset-0 z-30 bg-slate-900/60 backdrop-blur-2xs flex flex-col justify-end">
+            <div class="bg-slate-100 rounded-t-3xl h-[92%] flex flex-col overflow-hidden animate-slide-up shadow-2xl">
+                
+                <!-- Sheet Header -->
+                <div class="bg-slate-850 text-white px-4 pt-3 pb-4 shrink-0">
+                    <div class="w-10 h-1 bg-slate-600 rounded-full mx-auto mb-3"></div>
+                    <div class="flex items-start justify-between gap-2">
+                        <div>
+                            <div class="flex items-center gap-1.5 flex-wrap mb-1.5">
+                                <span id="detail-role-badge" class="px-2 py-0.5 rounded-md text-[11px] font-prompt font-semibold"></span>
+                                <span id="detail-black-no" class="px-2 py-0.5 rounded-md bg-slate-800 border border-slate-700 text-xs font-prompt font-bold text-white"></span>
+                                <span id="detail-red-no" class="hidden px-2 py-0.5 rounded-md bg-rose-500/20 border border-rose-500/40 text-xs font-prompt font-bold text-rose-200"></span>
+                            </div>
+                            <h2 id="detail-court" class="font-prompt font-bold text-base text-white leading-snug"></h2>
+                            <p id="detail-room" class="text-xs text-slate-300 mt-0.5"></p>
+                        </div>
+                        <button onclick="closeSheet('sheet-case-detail')" class="w-8 h-8 rounded-full bg-slate-800 hover:bg-slate-700 flex items-center justify-center text-slate-300 shrink-0">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Scrollable Case Content -->
+                <div class="flex-1 overflow-y-auto no-scrollbar p-3.5 space-y-3.5">
+                    
+                    <!-- Parties & Opposing Counsel Contact Card -->
+                    <div class="bg-white rounded-2xl p-3.5 border border-slate-200/80 shadow-2xs space-y-3">
+                        <div class="flex items-center justify-between border-b border-slate-100 pb-2">
+                            <h3 class="font-prompt font-bold text-xs uppercase tracking-wider text-slate-500">คู่ความและข้อมูลติดต่อ</h3>
+                            <div class="flex items-center gap-1.5">
+                                <button id="btn-edit-case" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-prompt font-medium">
+                                    แก้ไขคดี
+                                </button>
+                                <button id="btn-delete-case" class="px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-prompt font-medium">
+                                    ลบ
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Client -->
+                        <div class="flex items-center justify-between gap-2">
+                            <div class="min-w-0">
+                                <span class="text-[11px] font-semibold text-slate-400 block">ลูกความ (ฝ่ายเรา)</span>
+                                <p id="detail-client-name" class="text-sm font-bold text-slate-900 truncate"></p>
+                            </div>
+                            <a id="detail-client-call" href="#" class="hidden shrink-0 items-center gap-1 px-2.5 py-1.5 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-prompt font-semibold active:scale-95">
+                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"/>
+                                </svg>
+                                <span id="detail-client-phone-text"></span>
+                            </a>
+                        </div>
+
+                        <!-- Opposing Party -->
+                        <div class="flex items-center justify-between gap-2 pt-2 border-t border-slate-100">
+                            <div class="min-w-0">
+                                <span class="text-[11px] font-semibold text-slate-400 block">คู่ความ</span>
+                                <p id="detail-opponent-name" class="text-sm font-semibold text-slate-800 truncate"></p>
+                            </div>
+                            <a id="detail-opponent-call" href="#" class="hidden shrink-0 items-center gap-1 px-2.5 py-1.5 rounded-xl bg-slate-100 text-slate-700 border border-slate-200 text-xs font-prompt font-semibold active:scale-95">
+                                <svg class="w-3.5 h-3.5 text-slate-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"/>
+                                </svg>
+                                <span id="detail-opponent-phone-text"></span>
+                            </a>
+                        </div>
+
+                        <!-- Opposing Counsel -->
+                        <div class="flex items-center justify-between gap-2 pt-2 border-t border-slate-100">
+                            <div class="min-w-0">
+                                <span class="text-[11px] font-semibold text-orange-600 block">ทนายคู่ความ</span>
+                                <p id="detail-opposing-lawyer-name" class="text-sm font-semibold text-slate-800 truncate"></p>
+                            </div>
+                            <a id="detail-opposing-lawyer-call" href="#" class="hidden shrink-0 items-center gap-1 px-2.5 py-1.5 rounded-xl bg-orange-50 text-orange-700 border border-orange-200 text-xs font-prompt font-semibold active:scale-95">
+                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"/>
+                                </svg>
+                                <span id="detail-opposing-lawyer-phone-text"></span>
+                            </a>
+                        </div>
+
+                        <!-- Case Notes -->
+                        <div id="detail-notes-box" class="hidden pt-2 border-t border-slate-100">
+                            <span class="text-[11px] font-semibold text-slate-400 block mb-0.5">รายละเอียด / ข้อหา</span>
+                            <p id="detail-notes-text" class="text-xs text-slate-600 whitespace-pre-line leading-relaxed"></p>
+                        </div>
+                    </div>
+
+                    <!-- Case Appointments Timeline -->
+                    <div>
+                        <div class="flex items-center justify-between mb-2.5 px-0.5">
+                            <h3 class="font-prompt font-bold text-sm text-slate-900">วันนัดและกำหนดการในคดีนี้</h3>
+                            <button id="btn-add-appt-in-case"
+                                class="flex items-center gap-1 bg-orange-600 hover:bg-orange-700 active:scale-95 text-white text-xs font-prompt font-semibold px-3 py-1.5 rounded-xl shadow-xs transition-all">
+                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"/>
+                                </svg>
+                                <span>เพิ่มวันนัดในคดีนี้</span>
+                            </button>
+                        </div>
+
+                        <div id="detail-timeline-list" class="space-y-2.5 pb-6">
+                            <!-- Rendered via JS -->
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+
+        <!-- ==================== BOTTOM SHEET 2: ADD / EDIT CASE FORM ==================== -->
+        <div id="sheet-case-form" class="hidden absolute inset-0 z-40 bg-slate-900/60 backdrop-blur-2xs flex flex-col justify-end">
+            <div class="bg-white rounded-t-3xl max-h-[92%] flex flex-col overflow-hidden animate-slide-up shadow-2xl">
+                <div class="px-4 pt-3 pb-3 border-b border-slate-100 shrink-0">
+                    <div class="w-10 h-1 bg-slate-300 rounded-full mx-auto mb-2.5"></div>
+                    <div class="flex items-center justify-between">
+                        <h3 id="case-form-heading" class="font-prompt font-bold text-base text-slate-900">เพิ่มแฟ้มคดีใหม่</h3>
+                        <button onclick="closeSheet('sheet-case-form')" class="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center text-slate-500">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+
+                <form id="form-case" onsubmit="handleSaveCase(event)" class="flex-1 overflow-y-auto no-scrollbar p-4 space-y-4">
+                    <input type="hidden" id="input-case-id">
+
+                    <!-- Lawyer Role Segmented Toggle -->
+                    <div>
+                        <label class="block text-xs font-prompt font-semibold text-slate-700 mb-1.5">สถานะทนายความในคดี <span class="text-rose-500">*</span></label>
+                        <div class="grid grid-cols-2 gap-2.5">
+                            <label class="cursor-pointer">
+                                <input type="radio" name="case-role" value="plaintiff" checked class="peer sr-only">
+                                <div class="py-2.5 px-3 rounded-xl border-2 border-slate-200 peer-checked:border-indigo-600 peer-checked:bg-indigo-50 text-center transition-all">
+                                    <span class="font-prompt font-bold text-sm text-slate-700 peer-checked:text-indigo-700">ฝ่ายโจทก์</span>
+                                </div>
+                            </label>
+                            <label class="cursor-pointer">
+                                <input type="radio" name="case-role" value="defendant" class="peer sr-only">
+                                <div class="py-2.5 px-3 rounded-xl border-2 border-slate-200 peer-checked:border-orange-600 peer-checked:bg-orange-50 text-center transition-all">
+                                    <span class="font-prompt font-bold text-sm text-slate-700 peer-checked:text-orange-700">ฝ่ายจำเลย</span>
+                                </div>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Black & Red Case Numbers -->
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs font-prompt font-semibold text-slate-700 mb-1">เลขคดีดำ (พ.ศ.) <span class="text-rose-500">*</span></label>
+                            <input type="text" id="input-black-no" required placeholder="เช่น อ.1245/2569"
+                                class="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:border-orange-500">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-prompt font-semibold text-slate-700 mb-1">เลขคดีแดง <span class="text-slate-400 font-normal">(ถ้ามี)</span></label>
+                            <input type="text" id="input-red-no" placeholder="เช่น อ.310/2570"
+                                class="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:border-orange-500">
+                        </div>
+                    </div>
+
+                    <!-- Court & Room -->
+                    <div class="grid grid-cols-3 gap-3">
+                        <div class="col-span-2">
+                            <label class="block text-xs font-prompt font-semibold text-slate-700 mb-1">ชื่อศาล <span class="text-rose-500">*</span></label>
+                            <input type="text" id="input-court" required placeholder="เช่น ศาลแพ่งรัชดา"
+                                class="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:border-orange-500">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-prompt font-semibold text-slate-700 mb-1">บัลลังก์</label>
+                            <input type="text" id="input-room" value="1" placeholder="1"
+                                class="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:border-orange-500">
+                        </div>
+                    </div>
+
+                    <!-- Client Name & Phone -->
+                    <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-2.5">
+                        <span class="text-[11px] font-prompt font-bold text-slate-500 uppercase">ข้อมูลลูกความ (ฝ่ายเรา)</span>
+                        <div>
+                            <label class="block text-xs font-prompt font-semibold text-slate-700 mb-1">ชื่อลูกความ <span class="text-rose-500">*</span></label>
+                            <input type="text" id="input-client-name" required placeholder="ระบุชื่อ-นามสกุล หรือบริษัท"
+                                class="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-sm focus:outline-none focus:border-orange-500">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-prompt font-semibold text-slate-700 mb-1">เบอร์โทรลูกความ</label>
+                            <input type="tel" id="input-client-phone" placeholder="08X-XXX-XXXX"
+                                class="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-sm focus:outline-none focus:border-orange-500">
+                        </div>
+                    </div>
+
+                    <!-- Opposing Party & Opposing Counsel -->
+                    <div class="p-3 rounded-2xl bg-orange-50/40 border border-orange-200/70 space-y-2.5">
+                        <span class="text-[11px] font-prompt font-bold text-orange-700 uppercase">ข้อมูลคู่ความและทนายคู่ความ</span>
+                        <div class="grid grid-cols-1 gap-2.5">
+                            <div>
+                                <label class="block text-xs font-prompt font-semibold text-slate-700 mb-1">ชื่อคู่ความ <span class="text-rose-500">*</span></label>
+                                <input type="text" id="input-opponent-name" required placeholder="ระบุชื่อคู่ความ"
+                                    class="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-sm focus:outline-none focus:border-orange-500">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-prompt font-semibold text-slate-700 mb-1">เบอร์ติดต่อคู่ความ</label>
+                                <input type="tel" id="input-opponent-phone" placeholder="08X-XXX-XXXX"
+                                    class="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-sm focus:outline-none focus:border-orange-500">
+                            </div>
+                            <div class="pt-1 border-t border-orange-200/50">
+                                <label class="block text-xs font-prompt font-semibold text-slate-700 mb-1">ชื่อทนายคู่ความ</label>
+                                <input type="text" id="input-opposing-lawyer-name" placeholder="เช่น ทนายวิชัย เกียรติสกุล"
+                                    class="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-sm focus:outline-none focus:border-orange-500">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-prompt font-semibold text-slate-700 mb-1">เบอร์ติดต่อทนายคู่ความ</label>
+                                <input type="tel" id="input-opposing-lawyer-phone" placeholder="08X-XXX-XXXX"
+                                    class="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-sm focus:outline-none focus:border-orange-500">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Notes -->
+                    <div>
+                        <label class="block text-xs font-prompt font-semibold text-slate-700 mb-1">หมายเหตุคดี / ข้อหา</label>
+                        <textarea id="input-case-notes" rows="2" placeholder="รายละเอียดคดี ทุนทรัพย์ หรือข้อควรระวัง..."
+                            class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:border-orange-500"></textarea>
+                    </div>
+
+                    <div class="pt-2 pb-4 flex gap-2.5">
+                        <button type="button" onclick="closeSheet('sheet-case-form')"
+                            class="flex-1 py-3 rounded-xl bg-slate-100 text-slate-700 font-prompt font-semibold text-sm">
+                            ยกเลิก
+                        </button>
+                        <button type="submit"
+                            class="flex-2 w-2/3 py-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-prompt font-semibold text-sm shadow-sm">
+                            บันทึกแฟ้มคดี
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- ==================== BOTTOM SHEET 3: ADD / EDIT APPOINTMENT FORM ==================== -->
+        <div id="sheet-appt-form" class="hidden absolute inset-0 z-50 bg-slate-900/60 backdrop-blur-2xs flex flex-col justify-end">
+            <div class="bg-white rounded-t-3xl max-h-[94%] flex flex-col overflow-hidden animate-slide-up shadow-2xl">
+                <div class="px-4 pt-3 pb-3 border-b border-slate-100 shrink-0">
+                    <div class="w-10 h-1 bg-slate-300 rounded-full mx-auto mb-2.5"></div>
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <h3 id="appt-form-heading" class="font-prompt font-bold text-base text-slate-900">เพิ่มวันนัดในคดี</h3>
+                            <p id="appt-form-case-sub" class="text-xs text-slate-500"></p>
+                        </div>
+                        <button onclick="closeSheet('sheet-appt-form')" class="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center text-slate-500">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+
+                <form id="form-appt" onsubmit="handleSaveAppt(event)" class="flex-1 overflow-y-auto no-scrollbar p-4 space-y-4">
+                    <input type="hidden" id="input-appt-id">
+                    <input type="hidden" id="input-appt-case-id">
+
+                    <!-- Quick Select Chips for Thai Court Appointment Types -->
+                    <div>
+                        <label class="block text-xs font-prompt font-semibold text-slate-700 mb-1.5">เลือกประเภทนัดด่วน</label>
+                        <div id="quick-type-chips" class="flex flex-wrap gap-1.5">
+                            <!-- Rendered via JS -->
+                        </div>
+                    </div>
+
+                    <!-- Appointment Title Input -->
+                    <div>
+                        <label class="block text-xs font-prompt font-semibold text-slate-700 mb-1">หัวข้อนัด / รายการครบกำหนด <span class="text-rose-500">*</span></label>
+                        <input type="text" id="input-appt-title" required placeholder="ระบุหัวข้อนัดหมาย..."
+                            class="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-medium focus:outline-none focus:border-orange-500">
+                    </div>
+
+                    <!-- Custom 3-Part Thai Buddhist Era (พ.ศ.) Date Selector (DD/MM/YYYY) -->
+                    <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200/90">
+                        <div class="flex items-center justify-between mb-1.5">
+                            <label class="text-xs font-prompt font-semibold text-slate-700">วันที่นัด (รูปแบบ DD/MM/YYYY พ.ศ.) <span class="text-rose-500">*</span></label>
+                            <span id="preview-be-date" class="text-xs font-prompt font-bold text-orange-600">14/12/2569</span>
+                        </div>
+                        <div class="grid grid-cols-12 gap-2">
+                            <div class="col-span-3">
+                                <label class="block text-[10px] text-slate-400 mb-0.5">วัน (DD)</label>
+                                <select id="sel-be-day" onchange="updateDatePreview()"
+                                    class="w-full px-2 py-2 bg-white border border-slate-200 rounded-xl text-sm font-prompt font-semibold text-slate-800 focus:outline-none focus:border-orange-500">
+                                </select>
+                            </div>
+                            <div class="col-span-5">
+                                <label class="block text-[10px] text-slate-400 mb-0.5">เดือน (MM)</label>
+                                <select id="sel-be-month" onchange="onMonthOrYearChange()"
+                                    class="w-full px-2 py-2 bg-white border border-slate-200 rounded-xl text-sm font-prompt font-semibold text-slate-800 focus:outline-none focus:border-orange-500">
+                                </select>
+                            </div>
+                            <div class="col-span-4">
+                                <label class="block text-[10px] text-slate-400 mb-0.5">ปี พ.ศ. (YYYY)</label>
+                                <select id="sel-be-year" onchange="onMonthOrYearChange()"
+                                    class="w-full px-2 py-2 bg-white border border-slate-200 rounded-xl text-sm font-prompt font-semibold text-slate-800 focus:outline-none focus:border-orange-500">
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Deadline Toggle & 24-Hour Time Selector (Minutes ONLY 00 or 30) -->
+                    <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200/90 space-y-3">
+                        <label class="flex items-center justify-between cursor-pointer">
+                            <div>
+                                <span class="text-xs font-prompt font-semibold text-slate-800 block">วันครบกำหนด (ไม่ระบุเวลา)</span>
+                                <span class="text-[11px] text-slate-500">เช่น ครบกำหนดยื่นคำให้การ / อุทธรณ์ / ฎีกา</span>
+                            </div>
+                            <input type="checkbox" id="chk-is-deadline" onchange="toggleDeadlineTimeUI()"
+                                class="w-5 h-5 rounded accent-rose-600 cursor-pointer">
+                        </label>
+
+                        <div id="time-selector-wrapper" class="pt-2 border-t border-slate-200/80">
+                            <div class="flex items-center justify-between mb-1.5">
+                                <label class="text-xs font-prompt font-semibold text-slate-700">เวลา 24 ชั่วโมง (นาที 00 หรือ 30)</label>
+                                <span id="preview-24h-time" class="text-xs font-prompt font-bold text-slate-900">09:00 น.</span>
+                            </div>
+                            <div class="grid grid-cols-2 gap-2.5">
+                                <div>
+                                    <label class="block text-[10px] text-slate-400 mb-0.5">ชั่วโมง (00 - 23)</label>
+                                    <select id="sel-time-hour" onchange="updateTimePreview()"
+                                        class="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-sm font-prompt font-semibold text-slate-800 focus:outline-none focus:border-orange-500">
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-[10px] text-slate-400 mb-0.5">นาที (00 / 30)</label>
+                                    <select id="sel-time-minute" onchange="updateTimePreview()"
+                                        class="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-sm font-prompt font-semibold text-slate-800 focus:outline-none focus:border-orange-500">
+                                        <option value="00" selected>00</option>
+                                        <option value="30">30</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Courtroom & Status -->
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs font-prompt font-semibold text-slate-700 mb-1">บัลลังก์</label>
+                            <input type="text" id="input-appt-room" placeholder="ดึงจากคดี"
+                                class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:border-orange-500">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-prompt font-semibold text-slate-700 mb-1">สถานะนัด</label>
+                            <select id="input-appt-status"
+                                class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm font-medium focus:outline-none focus:border-orange-500">
+                                <option value="pending">รอดำเนินการ</option>
+                                <option value="completed">เสร็จสิ้นแล้ว</option>
+                                <option value="postponed">เลื่อนนัด</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Post-hearing Note -->
+                    <div>
+                        <label class="block text-xs font-prompt font-semibold text-slate-700 mb-1">สิ่งที่ต้องเตรียม / บันทึกหลังนัด</label>
+                        <textarea id="input-appt-note" rows="2" placeholder="ระบุเอกสารที่ต้องเตรียม หรือผลหลังลงจากบัลลังก์..."
+                            class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:border-orange-500"></textarea>
+                    </div>
+
+                    <div class="pt-2 pb-4 flex gap-2.5">
+                        <button type="button" onclick="closeSheet('sheet-appt-form')"
+                            class="flex-1 py-3 rounded-xl bg-slate-100 text-slate-700 font-prompt font-semibold text-sm">
+                            ยกเลิก
+                        </button>
+                        <button type="submit"
+                            class="w-2/3 py-3 rounded-xl bg-orange-600 hover:bg-orange-700 text-white font-prompt font-semibold text-sm shadow-sm">
+                            บันทึกวันนัด
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- ==================== BOTTOM SHEET 4: BACKUP / RESTORE SETTINGS ==================== -->
+        <div id="sheet-backup" class="hidden absolute inset-0 z-50 bg-slate-900/60 backdrop-blur-2xs flex flex-col justify-end">
+            <div class="bg-white rounded-t-3xl p-5 animate-slide-up shadow-2xl space-y-4">
+                <div class="w-10 h-1 bg-slate-300 rounded-full mx-auto"></div>
+                <div class="flex items-center justify-between">
+                    <h3 class="font-prompt font-bold text-base text-slate-900">สำรองและกู้คืนข้อมูลคดี</h3>
+                    <button onclick="closeSheet('sheet-backup')" class="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center text-slate-500">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+                        </svg>
+                    </button>
+                </div>
+
+                <p class="text-xs text-slate-500 leading-relaxed">
+                    ข้อมูลแฟ้มคดีและนัดหมายทั้งหมดถูกบันทึกไว้ในเครื่องของคุณอัตโนมัติ คุณสามารถส่งออกไฟล์สำรอง (JSON) เพื่อเก็บไว้หรือย้ายไปยังอุปกรณ์อื่นได้
+                </p>
+
+                <div class="space-y-2.5 pt-1">
+                    <button onclick="exportBackupJSON()"
+                        class="w-full py-3 px-4 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-prompt font-semibold text-sm flex items-center justify-center gap-2">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
+                        </svg>
+                        <span>สำรองข้อมูลเป็นไฟล์ JSON (Export)</span>
+                    </button>
+
+                    <button onclick="document.getElementById('file-import-json').click()"
+                        class="w-full py-3 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-prompt font-semibold text-sm flex items-center justify-center gap-2">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/>
+                        </svg>
+                        <span>นำเข้าไฟล์สำรองข้อมูล (Import JSON)</span>
+                    </button>
+                    <input type="file" id="file-import-json" accept=".json" class="hidden" onchange="importBackupJSON(event)">
+                </div>
+            </div>
+        </div>
+
+        <!-- ==================== CUSTOM CONFIRMATION DIALOG ==================== -->
+        <div id="dialog-confirm" class="hidden absolute inset-0 z-50 bg-slate-900/60 backdrop-blur-2xs flex items-center justify-center p-5">
+            <div class="bg-white rounded-2xl p-5 w-full max-w-xs shadow-xl space-y-3">
+                <h4 id="confirm-dialog-title" class="font-prompt font-bold text-base text-slate-900">ยืนยันการลบ</h4>
+                <p id="confirm-dialog-msg" class="text-xs text-slate-600 leading-relaxed"></p>
+                <div class="flex gap-2 pt-2">
+                    <button onclick="closeSheet('dialog-confirm')" class="flex-1 py-2.5 rounded-xl bg-slate-100 text-slate-700 font-prompt font-semibold text-xs">
+                        ยกเลิก
+                    </button>
+                    <button id="confirm-dialog-ok" class="flex-1 py-2.5 rounded-xl bg-rose-600 text-white font-prompt font-semibold text-xs">
+                        ยืนยันลบ
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ==================== TOAST BANNER ==================== -->
+        <div id="app-toast" class="hidden absolute top-16 left-1/2 -translate-x-1/2 z-50 w-[90%] max-w-[380px]">
+            <div class="bg-slate-900 text-white px-4 py-2.5 rounded-xl shadow-lg flex items-center gap-2 text-xs font-prompt font-medium">
+                <span class="w-2 h-2 rounded-full bg-orange-500 shrink-0"></span>
+                <span id="app-toast-text">บันทึกเรียบร้อย</span>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- ==================== JAVASCRIPT LOGIC ==================== -->
+    <script>
+        // ==========================================
+        // 1. CONSTANTS & STATE
+        // ==========================================
+        const STORAGE_KEY = 'casedesk_mobile_be_v1';
+
+        const THAI_MONTHS_FULL = [
+            'มกราคม', 'กุมภาพันธ์', 'มีนาคม', 'เมษายน', 'พฤษภาคม', 'มิถุนายน',
+            'กรกฎาคม', 'สิงหาคม', 'กันยายน', 'ตุลาคม', 'พฤศจิกายน', 'ธันวาคม'
+        ];
+
+        const THAI_MONTHS_SHORT = [
+            'ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.',
+            'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'
+        ];
+
+        const QUICK_APPT_TYPES = [
+            { label: 'ไต่สวนมูลฟ้อง', isDeadline: false },
+            { label: 'นัดสอบคำให้การจำเลย', isDeadline: false },
+            { label: 'นัดชี้สองสถาน / ไกล่เกลี่ย', isDeadline: false },
+            { label: 'นัดสืบพยานโจทก์', isDeadline: false },
+            { label: 'นัดสืบพยานจำเลย', isDeadline: false },
+            { label: 'นัดฟังคำสั่ง / คำพิพากษา', isDeadline: false },
+            { label: 'วันครบกำหนด (ยื่นคำให้การ / อุทธรณ์ / ฎีกา)', isDeadline: true }
+        ];
+
+        // Default context date: 14/12/2569 (2026-12-14)
+        function getSystemTodayISO() {
+            const now = new Date();
+            const y = now.getFullYear();
+            const m = String(now.getMonth() + 1).padStart(2, '0');
+            const d = String(now.getDate()).padStart(2, '0');
+            return `${y}-${m}-${d}`;
+        }
+
+        const INITIAL_TODAY = getSystemTodayISO();
+
+        let state = {
+            cases: [],
+            activeTab: 'calendar', // 'calendar' | 'cases' | 'upcoming'
+            calYearCE: parseInt(INITIAL_TODAY.split('-')[0], 10),
+            calMonthIdx: parseInt(INITIAL_TODAY.split('-')[1], 10) - 1,
+            selectedDateISO: INITIAL_TODAY,
+            roleFilter: 'all', // 'all' | 'plaintiff' | 'defendant'
+            searchQuery: '',
+            activeCaseId: null
+        };
+
+        // ==========================================
+        // 2. SAMPLE DATA (3 REALISTIC THAI CASES)
+        // ==========================================
+        function createSampleCases() {
+            return [
+                {
+                    id: 'case_be_1',
+                    role: 'defendant', // ฝ่ายจำเลย
+                    blackNo: 'อ.1245/2569',
+                    redNo: '',
+                    court: 'ศาลอาญา (รัชดาภิเษก)',
+                    room: '704',
+                    clientName: 'นายสมชาย วัฒนากูล',
+                    clientPhone: '081-452-8890',
+                    opponentName: 'บจก. สยามเทรดดิ้ง คอร์ปอเรชั่น',
+                    opponentPhone: '02-554-1900',
+                    opposingLawyerName: 'ทนายวิชัย เกียรติสกุล',
+                    opposingLawyerPhone: '089-771-3421',
+                    notes: 'คดีฉ้อโกงและ พ.ร.บ. คอมพิวเตอร์ ตรวจสอบหลักฐานสลิปโอนเงินและบันทึกแชทไลน์',
+                    appointments: [
+                        {
+                            id: 'appt_101',
+                            title: 'นัดสอบคำให้การจำเลย',
+                            dateISO: '2026-12-07', // 07/12/2569
+                            isDeadline: false,
+                            time: '09:00',
+                            room: '704',
+                            status: 'completed',
+                            note: 'จำเลยให้การปฏิเสธตลอดข้อกล่าวหา ศาลนัดตรวจพยานและสืบพยานต่อ'
+                        },
+                        {
+                            id: 'appt_102',
+                            title: 'วันครบกำหนด (ยื่นคำให้การ / อุทธรณ์ / ฎีกา)',
+                            dateISO: '2026-12-18', // 18/12/2569
+                            isDeadline: true,
+                            time: '',
+                            room: '',
+                            status: 'pending',
+                            note: 'ครบกำหนดยื่นคำให้การเพิ่มเติมและบัญชีระบุพยานครั้งที่ 1'
+                        },
+                        {
+                            id: 'appt_103',
+                            title: 'นัดสืบพยานโจทก์',
+                            dateISO: '2027-01-12', // 12/01/2570
+                            isDeadline: false,
+                            time: '09:00',
+                            room: '704',
+                            status: 'pending',
+                            note: 'เตรียมคำถามค้านพยานโจทก์ 2 ปาก (ผู้รับมอบอำนาจและฝ่ายบัญชี)'
+                        }
+                    ]
+                },
+                {
+                    id: 'case_be_2',
+                    role: 'plaintiff', // ฝ่ายโจทก์
+                    blackNo: 'พ.892/2569',
+                    redNo: '',
+                    court: 'ศาลแพ่งรัชดา',
+                    room: '402',
+                    clientName: 'บจก. เอเพ็กซ์ คอนสตรัคชั่น',
+                    clientPhone: '086-901-4412',
+                    opponentName: 'บจก. กรีนแลนด์ ดีเวลลอปเมนท์',
+                    opponentPhone: '02-981-2230',
+                    opposingLawyerName: 'ทนายสุภาวดี จันทร์เพ็ญ',
+                    opposingLawyerPhone: '084-612-9055',
+                    notes: 'คดีผิดสัญญาจ้างเหมา เรียกค่าเสียหาย 4.5 ล้านบาท',
+                    appointments: [
+                        {
+                            id: 'appt_201',
+                            title: 'นัดชี้สองสถาน / ไกล่เกลี่ย',
+                            dateISO: '2026-12-14', // 14/12/2569 (วันนี้)
+                            isDeadline: false,
+                            time: '13:30',
+                            room: 'ศูนย์ไกล่เกลี่ย ชั้น 2',
+                            status: 'pending',
+                            note: 'ลูกความแจ้งรับข้อเสนอขั้นต่ำที่ 3.2 ล้านบาท ผ่อนชำระไม่เกิน 6 งวด'
+                        },
+                        {
+                            id: 'appt_202',
+                            title: 'นัดสืบพยานโจทก์',
+                            dateISO: '2027-01-20', // 20/01/2570
+                            isDeadline: false,
+                            time: '09:30',
+                            room: '402',
+                            status: 'pending',
+                            note: 'นำวิศวกรโครงการเข้าเบิกความพร้อมรายงานตรวจรับงาน'
+                        }
+                    ]
+                },
+                {
+                    id: 'case_be_3',
+                    role: 'plaintiff', // ฝ่ายโจทก์
+                    blackNo: 'อ.418/2569',
+                    redNo: 'อ.1920/2569',
+                    court: 'ศาลจังหวัดนนทบุรี',
+                    room: 'บัลลังก์ 12',
+                    clientName: 'นางสาววิภาดา สุขเจริญ',
+                    clientPhone: '092-338-7104',
+                    opponentName: 'นายกิตติพงษ์ แสงทอง',
+                    opponentPhone: '085-119-6044',
+                    opposingLawyerName: 'ทนายธนากร วงศ์สุวรรณ',
+                    opposingLawyerPhone: '081-889-5520',
+                    notes: 'คดีละเมิดและเรียกค่าสินไหมทดแทน ศาลชั้นต้นมีคำพิพากษาแล้ว',
+                    appointments: [
+                        {
+                            id: 'appt_301',
+                            title: 'นัดฟังคำสั่ง / คำพิพากษา',
+                            dateISO: '2026-12-22', // 22/12/2569
+                            isDeadline: false,
+                            time: '09:00',
+                            room: 'บัลลังก์ 12',
+                            status: 'pending',
+                            note: 'นัดฟังคำสั่งศาลอุทธรณ์ ภาค 1 แจ้งลูกความมาถึงศาลก่อน 30 นาที'
+                        },
+                        {
+                            id: 'appt_302',
+                            title: 'วันครบกำหนด (ยื่นคำให้การ / อุทธรณ์ / ฎีกา)',
+                            dateISO: '2027-01-15', // 15/01/2570
+                            isDeadline: true,
+                            time: '',
+                            room: '',
+                            status: 'pending',
+                            note: 'วันครบกำหนดยื่นคำแก้อุทธรณ์ / ฎีกา'
+                        }
+                    ]
+                }
+            ];
+        }
+
+        // ==========================================
+        // 3. STORAGE PERSISTENCE
+        // ==========================================
+        function loadCasesFromStorage() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    if (Array.isArray(parsed)) {
+                        state.cases = parsed;
+                        return;
+                    }
+                }
+            } catch (err) {
+                console.error('Failed to read storage:', err);
+            }
+            state.cases = createSampleCases();
+            saveCasesToStorage();
+        }
+
+        function saveCasesToStorage() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(state.cases));
+            } catch (err) {
+                console.error('Failed to write storage:', err);
+            }
+        }
+
+        // ==========================================
+        // 4. DATE (DD/MM/YYYY พ.ศ.) & TIME (24HR) HELPERS
+        // ==========================================
+        // Converts YYYY-MM-DD (CE) -> DD/MM/YYYY (BE พ.ศ.) e.g. "14/12/2569"
+        function formatBEDate(isoStr) {
+            if (!isoStr || !isoStr.includes('-')) return '-';
+            const [yStr, mStr, dStr] = isoStr.split('-');
+            const beYear = parseInt(yStr, 10) + 543;
+            return `${dStr.padStart(2, '0')}/${mStr.padStart(2, '0')}/${beYear}`;
+        }
+
+        // Formats time strictly in 24hr or "ครบกำหนด"
+        function formatApptTime(appt) {
+            if (appt.isDeadline || !appt.time) {
+                return 'ครบกำหนด';
+            }
+            return `${appt.time} น.`;
+        }
+
+        function getDaysDiffBadge(isoStr) {
+            const todayISO = getSystemTodayISO();
+            const d1 = new Date(todayISO + 'T00:00:00');
+            const d2 = new Date(isoStr + 'T00:00:00');
+            const diff = Math.round((d2 - d1) / (1000 * 60 * 60 * 24));
+
+            if (diff === 0) return { label: 'วันนี้', cls: 'bg-orange-600 text-white' };
+            if (diff === 1) return { label: 'พรุ่งนี้', cls: 'bg-orange-100 text-orange-800' };
+            if (diff > 1 && diff <= 7) return { label: `อีก ${diff} วัน`, cls: 'bg-amber-100 text-amber-800' };
+            if (diff > 7) return { label: `อีก ${diff} วัน`, cls: 'bg-slate-100 text-slate-600' };
+            return { label: `ผ่านมา ${Math.abs(diff)} วัน`, cls: 'bg-rose-100 text-rose-700' };
+        }
+
+        function getRoleBadgeHTML(role, size = 'sm') {
+            const pad = size === 'xs' ? 'px-1.5 py-0.5 text-[10px]' : 'px-2 py-0.5 text-[11px]';
+            if (role === 'plaintiff') {
+                return `<span class="${pad} rounded-md font-prompt font-semibold bg-indigo-50 text-indigo-700 border border-indigo-200">ฝ่ายโจทก์</span>`;
+            }
+            return `<span class="${pad} rounded-md font-prompt font-semibold bg-amber-50 text-amber-800 border border-amber-200">ฝ่ายจำเลย</span>`;
+        }
+
+        function escapeHTML(str) {
+            if (!str) return '';
+            return String(str).replace(/[&<>"']/g, m => ({
+                '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+            }[m]));
+        }
+
+        // ==========================================
+        // 5. SEARCH & AGGREGATION
+        // ==========================================
+        function getSearchFilteredCases() {
+            const q = state.searchQuery.trim().toLowerCase();
+            return state.cases.filter(c => {
+                if (!q) return true;
+                const combined = [
+                    c.blackNo, c.redNo, c.court, c.room,
+                    c.clientName, c.clientPhone,
+                    c.opponentName, c.opponentPhone,
+                    c.opposingLawyerName, c.opposingLawyerPhone,
+                    c.notes
+                ].join(' ').toLowerCase();
+                return combined.includes(q);
+            });
+        }
+
+        function getAggregatedAppointments() {
+            const cases = getSearchFilteredCases();
+            const list = [];
+            cases.forEach(c => {
+                (c.appointments || []).forEach(a => {
+                    list.push({
+                        ...a,
+                        caseId: c.id,
+                        role: c.role,
+                        blackNo: c.blackNo,
+                        redNo: c.redNo,
+                        court: c.court,
+                        clientName: c.clientName,
+                        opposingLawyerName: c.opposingLawyerName,
+                        opposingLawyerPhone: c.opposingLawyerPhone
+                    });
+                });
+            });
+            list.sort((a, b) => {
+                if (a.dateISO !== b.dateISO) return a.dateISO.localeCompare(b.dateISO);
+                const tA = a.isDeadline ? '23:59' : (a.time || '00:00');
+                const tB = b.isDeadline ? '23:59' : (b.time || '00:00');
+                return tA.localeCompare(tB);
+            });
+            return list;
+        }
+
+        // ==========================================
+        // 6. RENDERING VIEWS
+        // ==========================================
+        function renderApp() {
+            document.getElementById('badge-cases-count').textContent = state.cases.length;
+            updateTabBarUI();
+
+            if (state.activeTab === 'calendar') {
+                renderCalendarTab();
+            } else if (state.activeTab === 'cases') {
+                renderCasesTab();
+            } else if (state.activeTab === 'upcoming') {
+                renderUpcomingTab();
+            }
+        }
+
+        function updateTabBarUI() {
+            const tabs = ['calendar', 'cases', 'upcoming'];
+            tabs.forEach(t => {
+                const btn = document.getElementById(`nav-tab-${t}`);
+                const sec = document.getElementById(`tab-${t}`);
+                if (state.activeTab === t) {
+                    btn.className = 'flex flex-col items-center justify-center py-1.5 rounded-xl bg-orange-50 text-orange-600 transition-colors';
+                    sec.classList.remove('hidden');
+                } else {
+                    btn.className = 'flex flex-col items-center justify-center py-1.5 rounded-xl text-slate-500 hover:text-slate-800 transition-colors';
+                    sec.classList.add('hidden');
+                }
+            });
+        }
+
+        function renderCalendarTab() {
+            const y = state.calYearCE;
+            const m = state.calMonthIdx;
+            const beYear = y + 543;
+            document.getElementById('cal-month-title').textContent = `${THAI_MONTHS_FULL[m]} ${beYear}`;
+
+            const firstWeekday = new Date(y, m, 1).getDay();
+            const daysInMonth = new Date(y, m + 1, 0).getDate();
+            const todayISO = getSystemTodayISO();
+
+            const allAppts = getAggregatedAppointments();
+            const mapByDate = {};
+            allAppts.forEach(a => {
+                if (!mapByDate[a.dateISO]) mapByDate[a.dateISO] = [];
+                mapByDate[a.dateISO].push(a);
+            });
+
+            const grid = document.getElementById('cal-days-grid');
+            let cellsHTML = '';
+
+            for (let i = 0; i < firstWeekday; i++) {
+                cellsHTML += `<div class="h-12"></div>`;
+            }
+
+            for (let day = 1; day <= daysInMonth; day++) {
+                const iso = `${y}-${String(m + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+                const isSelected = iso === state.selectedDateISO;
+                const isToday = iso === todayISO;
+                const items = mapByDate[iso] || [];
+                const hasHearing = items.some(x => !x.isDeadline);
+                const hasDeadline = items.some(x => x.isDeadline);
+
+                let btnClass = 'text-slate-800 hover:bg-slate-100';
+                if (isSelected) {
+                    btnClass = 'bg-slate-900 text-white shadow-sm';
+                } else if (isToday) {
+                    btnClass = 'bg-orange-50 text-orange-700 ring-1 ring-orange-400 font-bold';
+                }
+
+                cellsHTML += `
+                    <button onclick="selectCalendarDate('${iso}')"
+                        class="h-12 rounded-xl flex flex-col items-center justify-center relative transition-all active:scale-95 ${btnClass}">
+                        <span class="font-prompt text-sm leading-none ${isSelected || isToday ? 'font-bold' : 'font-medium'}">${day}</span>
+                        <div class="flex items-center gap-1 mt-1.5 h-1.5">
+                            ${hasHearing ? `<span class="w-1.5 h-1.5 rounded-full bg-orange-500"></span>` : ''}
+                            ${hasDeadline ? `<span class="w-1.5 h-1.5 rounded-full bg-rose-500"></span>` : ''}
+                        </div>
+                    </button>
+                `;
+            }
+
+            grid.innerHTML = cellsHTML;
+
+            // Render Selected Date Agenda
+            document.getElementById('selected-date-heading').textContent = formatBEDate(state.selectedDateISO);
+            const selectedItems = mapByDate[state.selectedDateISO] || [];
+            document.getElementById('selected-date-count').textContent = `${selectedItems.length} รายการ`;
+
+            const listEl = document.getElementById('selected-date-list');
+            if (selectedItems.length === 0) {
+                listEl.innerHTML = `
+                    <div class="bg-white rounded-2xl border border-dashed border-slate-300 p-6 text-center">
+                        <p class="font-prompt text-sm font-medium text-slate-500">ไม่มีนัดหมายในวันที่ ${formatBEDate(state.selectedDateISO)}</p>
+                        <p class="text-xs text-slate-400 mt-1">เปิดแฟ้มคดีเพื่อเพิ่มวันนัดหรือกำหนดการ</p>
+                    </div>
+                `;
+                return;
+            }
+
+            listEl.innerHTML = selectedItems.map(item => renderAppointmentCardHTML(item, false)).join('');
+        }
+
+        function renderCasesTab() {
+            // Update role filter buttons
+            ['all', 'plaintiff', 'defendant'].forEach(r => {
+                const btn = document.getElementById(`filter-role-${r}`);
+                if (state.roleFilter === r) {
+                    btn.className = 'py-1.5 px-2 rounded-lg text-xs font-prompt font-semibold bg-slate-900 text-white shadow-2xs transition-all';
+                } else {
+                    btn.className = 'py-1.5 px-2 rounded-lg text-xs font-prompt font-medium text-slate-600 hover:bg-slate-50 transition-all';
+                }
+            });
+
+            let cases = getSearchFilteredCases();
+            if (state.roleFilter !== 'all') {
+                cases = cases.filter(c => c.role === state.roleFilter);
+            }
+
+            const container = document.getElementById('cases-list-container');
+            const todayISO = getSystemTodayISO();
+
+            if (cases.length === 0) {
+                container.innerHTML = `
+                    <div class="bg-white rounded-2xl border border-slate-200 p-8 text-center">
+                        <p class="font-prompt text-sm font-semibold text-slate-600">ไม่พบแฟ้มคดี</p>
+                        <p class="text-xs text-slate-400 mt-1">กดปุ่ม "+ เพิ่มคดีใหม่" ด้านล่างเพื่อสร้างแฟ้มคดี</p>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = cases.map(c => {
+                const futureAppts = (c.appointments || [])
+                    .filter(a => a.status === 'pending' && a.dateISO >= todayISO)
+                    .sort((a, b) => a.dateISO.localeCompare(b.dateISO));
+                const nextAppt = futureAppts[0];
+
+                return `
+                    <div onclick="openCaseDetail('${c.id}')"
+                        class="bg-white rounded-2xl p-4 border border-slate-200/90 shadow-2xs active:scale-[0.99] transition-transform cursor-pointer space-y-2.5">
+                        
+                        <div class="flex items-center justify-between gap-2">
+                            <div class="flex items-center gap-1.5 flex-wrap">
+                                ${getRoleBadgeHTML(c.role, 'xs')}
+                                <span class="px-2 py-0.5 rounded-md bg-slate-900 text-white font-prompt font-bold text-xs">${escapeHTML(c.blackNo)}</span>
+                                ${c.redNo ? `<span class="px-2 py-0.5 rounded-md bg-rose-50 text-rose-700 border border-rose-200 font-prompt font-bold text-xs">${escapeHTML(c.redNo)}</span>` : ''}
+                            </div>
+                            <span class="text-[11px] font-prompt font-medium text-slate-400">${(c.appointments || []).length} นัด</span>
+                        </div>
+
+                        <div>
+                            <h3 class="font-prompt font-bold text-sm text-slate-900">${escapeHTML(c.court)} ${c.room ? `<span class="text-slate-500 font-normal">• ${escapeHTML(c.room)}</span>` : ''}</h3>
+                            <p class="text-xs text-slate-600 mt-1"><span class="text-slate-400">ลูกความ:</span> <strong class="font-semibold text-slate-800">${escapeHTML(c.clientName)}</strong></p>
+                            <p class="text-xs text-slate-600"><span class="text-slate-400">คู่ความ:</span> ${escapeHTML(c.opponentName)}</p>
+                            ${c.opposingLawyerName ? `<p class="text-xs text-orange-700 mt-0.5"><span class="text-slate-400">ทนายคู่ความ:</span> ${escapeHTML(c.opposingLawyerName)}</p>` : ''}
+                        </div>
+
+                        <div class="pt-2.5 border-t border-slate-100 flex items-center justify-between gap-2">
+                            ${nextAppt ? `
+                                <div class="min-w-0">
+                                    <span class="text-[10px] font-prompt font-bold text-orange-600 uppercase block">นัดถัดไป</span>
+                                    <span class="text-xs font-semibold text-slate-800 truncate block">${escapeHTML(nextAppt.title)}</span>
+                                </div>
+                                <div class="text-right shrink-0">
+                                    <span class="text-xs font-prompt font-bold text-slate-900 block">${formatBEDate(nextAppt.dateISO)}</span>
+                                    <span class="text-[11px] text-slate-500">${formatApptTime(nextAppt)}</span>
+                                </div>
+                            ` : `
+                                <span class="text-xs text-slate-400">ยังไม่มีนัดหมายถัดไป</span>
+                            `}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function renderUpcomingTab() {
+            const todayISO = getSystemTodayISO();
+            const upcoming = getAggregatedAppointments().filter(a => a.dateISO >= todayISO && a.status === 'pending');
+
+            document.getElementById('upcoming-total-badge').textContent = `${upcoming.length} รายการ`;
+            const container = document.getElementById('upcoming-timeline-container');
+
+            if (upcoming.length === 0) {
+                container.innerHTML = `
+                    <div class="bg-white rounded-2xl border border-slate-200 p-8 text-center">
+                        <p class="font-prompt text-sm font-semibold text-slate-600">ไม่มีนัดหมายที่รอดำเนินการ</p>
+                        <p class="text-xs text-slate-400 mt-1">เพิ่มวันนัดได้ภายในแฟ้มคดี</p>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = upcoming.map(item => renderAppointmentCardHTML(item, true)).join('');
+        }
+
+        function renderAppointmentCardHTML(item, showDateBadge) {
+            const isDeadline = item.isDeadline;
+            const diffBadge = getDaysDiffBadge(item.dateISO);
+            const isCompleted = item.status === 'completed';
+
+            return `
+                <div onclick="openCaseDetail('${item.caseId}')"
+                    class="bg-white rounded-2xl p-3.5 border ${isDeadline ? 'border-rose-200/90' : 'border-slate-200/90'} shadow-2xs active:scale-[0.99] transition-transform cursor-pointer">
+                    
+                    <div class="flex items-center justify-between gap-2 mb-1.5">
+                        <div class="flex items-center gap-1.5 flex-wrap">
+                            <span class="px-2 py-0.5 rounded-md font-prompt font-bold text-xs ${isDeadline ? 'bg-rose-600 text-white' : 'bg-slate-900 text-white'}">
+                                ${formatApptTime(item)}
+                            </span>
+                            <span class="font-prompt font-bold text-xs text-slate-800">${escapeHTML(item.blackNo)}</span>
+                            ${getRoleBadgeHTML(item.role, 'xs')}
+                        </div>
+                        ${showDateBadge ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-prompt font-bold ${diffBadge.cls}">${diffBadge.label}</span>` : ''}
+                    </div>
+
+                    <h4 class="font-prompt font-bold text-sm ${isCompleted ? 'line-through text-slate-400' : (isDeadline ? 'text-rose-700' : 'text-slate-900')}">
+                        ${escapeHTML(item.title)}
+                    </h4>
+
+                    <div class="mt-1.5 flex items-center justify-between text-xs text-slate-500">
+                        <span class="truncate pr-2">${escapeHTML(item.court)}${item.room ? ` (${escapeHTML(item.room)})` : ''}</span>
+                        <span class="font-prompt font-semibold text-slate-700 shrink-0">${formatBEDate(item.dateISO)}</span>
+                    </div>
+                </div>
+            `;
+        }
+
+        // ==========================================
+        // 7. CASE DETAIL BOTTOM SHEET & TIMELINE
+        // ==========================================
+        function openCaseDetail(caseId) {
+            const c = state.cases.find(x => x.id === caseId);
+            if (!c) return;
+            state.activeCaseId = caseId;
+
+            const roleEl = document.getElementById('detail-role-badge');
+            if (c.role === 'plaintiff') {
+                roleEl.textContent = 'ทนายฝ่ายโจทก์';
+                roleEl.className = 'px-2 py-0.5 rounded-md text-[11px] font-prompt font-semibold bg-indigo-500 text-white';
+            } else {
+                roleEl.textContent = 'ทนายฝ่ายจำเลย';
+                roleEl.className = 'px-2 py-0.5 rounded-md text-[11px] font-prompt font-semibold bg-orange-500 text-white';
+            }
+
+            document.getElementById('detail-black-no').textContent = `คดีดำ ${c.blackNo}`;
+            const redEl = document.getElementById('detail-red-no');
+            if (c.redNo) {
+                redEl.textContent = `คดีแดง ${c.redNo}`;
+                redEl.classList.remove('hidden');
+            } else {
+                redEl.classList.add('hidden');
+            }
+
+            document.getElementById('detail-court').textContent = c.court;
+            document.getElementById('detail-room').textContent = c.room ? `บัลลังก์: ${c.room}` : 'ไม่ได้ระบุบัลลังก์';
+
+            // Client Contact
+            document.getElementById('detail-client-name').textContent = c.clientName || '-';
+            setupCallLink('detail-client-call', 'detail-client-phone-text', c.clientPhone);
+
+            // Opponent Contact
+            document.getElementById('detail-opponent-name').textContent = c.opponentName || '-';
+            setupCallLink('detail-opponent-call', 'detail-opponent-phone-text', c.opponentPhone);
+
+            // Opposing Counsel Contact
+            document.getElementById('detail-opposing-lawyer-name').textContent = c.opposingLawyerName || 'ไม่ได้ระบุชื่อทนายคู่ความ';
+            setupCallLink('detail-opposing-lawyer-call', 'detail-opposing-lawyer-phone-text', c.opposingLawyerPhone);
+
+            // Notes
+            const notesBox = document.getElementById('detail-notes-box');
+            if (c.notes && c.notes.trim()) {
+                document.getElementById('detail-notes-text').textContent = c.notes;
+                notesBox.classList.remove('hidden');
+            } else {
+                notesBox.classList.add('hidden');
+            }
+
+            document.getElementById('btn-edit-case').onclick = () => openCaseFormModal(c.id);
+            document.getElementById('btn-delete-case').onclick = () => promptDeleteCase(c.id);
+            document.getElementById('btn-add-appt-in-case').onclick = () => openApptFormModal(c.id);
+
+            renderCaseDetailTimeline(c);
+            document.getElementById('sheet-case-detail').classList.remove('hidden');
+        }
+
+        function setupCallLink(anchorId, textId, phone) {
+            const el = document.getElementById(anchorId);
+            if (phone && phone.trim()) {
+                const cleanTel = phone.replace(/[^0-9+]/g, '');
+                el.href = `tel:${cleanTel}`;
+                document.getElementById(textId).textContent = phone.trim();
+                el.classList.remove('hidden');
+                el.classList.add('inline-flex');
+            } else {
+                el.classList.add('hidden');
+                el.classList.remove('inline-flex');
+            }
+        }
+
+        function renderCaseDetailTimeline(c) {
+            const list = [...(c.appointments || [])].sort((a, b) => {
+                if (a.dateISO !== b.dateISO) return a.dateISO.localeCompare(b.dateISO);
+                const tA = a.isDeadline ? '23:59' : (a.time || '00:00');
+                const tB = b.isDeadline ? '23:59' : (b.time || '00:00');
+                return tA.localeCompare(tB);
+            });
+
+            const container = document.getElementById('detail-timeline-list');
+            if (list.length === 0) {
+                container.innerHTML = `
+                    <div class="bg-white rounded-2xl border border-dashed border-slate-300 p-6 text-center">
+                        <p class="font-prompt text-xs font-medium text-slate-500">ยังไม่มีวันนัดหรือกำหนดการในคดีนี้</p>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = list.map(a => {
+                const isDeadline = a.isDeadline;
+                const isDone = a.status === 'completed';
+                const statusMap = {
+                    pending: '<span class="px-2 py-0.5 rounded-md text-[10px] font-prompt font-semibold bg-slate-100 text-slate-700">รอดำเนินการ</span>',
+                    completed: '<span class="px-2 py-0.5 rounded-md text-[10px] font-prompt font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">เสร็จสิ้น</span>',
+                    postponed: '<span class="px-2 py-0.5 rounded-md text-[10px] font-prompt font-semibold bg-amber-50 text-amber-700 border border-amber-200">เลื่อนนัด</span>'
+                };
+
+                return `
+                    <div class="bg-white rounded-2xl p-3.5 border ${isDeadline ? 'border-rose-200' : 'border-slate-200'} shadow-2xs space-y-2">
+                        <div class="flex items-center justify-between gap-2">
+                            <div class="flex items-center gap-1.5 flex-wrap">
+                                <span class="font-prompt font-bold text-xs text-slate-900">${formatBEDate(a.dateISO)}</span>
+                                <span class="px-2 py-0.5 rounded-md text-[11px] font-prompt font-bold ${isDeadline ? 'bg-rose-100 text-rose-700' : 'bg-orange-100 text-orange-800'}">
+                                    ${formatApptTime(a)}
+                                </span>
+                                ${statusMap[a.status] || statusMap.pending}
+                            </div>
+                            <div class="flex items-center gap-1">
+                                <button onclick="openApptFormModal('${c.id}', '${a.id}')" class="px-2 py-1 rounded-lg bg-slate-100 text-slate-700 text-[11px] font-prompt font-medium">
+                                    แก้ไข
+                                </button>
+                                <button onclick="promptDeleteAppt('${c.id}', '${a.id}')" class="px-2 py-1 rounded-lg bg-rose-50 text-rose-600 text-[11px] font-prompt font-medium">
+                                    ลบ
+                                </button>
+                            </div>
+                        </div>
+
+                        <h4 class="font-prompt font-bold text-sm ${isDone ? 'line-through text-slate-400' : 'text-slate-900'}">
+                            ${escapeHTML(a.title)}
+                        </h4>
+
+                        ${a.room ? `<p class="text-xs text-slate-500">บัลลังก์: <strong class="text-slate-700">${escapeHTML(a.room)}</strong></p>` : ''}
+
+                        ${a.note ? `
+                            <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-100 text-xs text-slate-600 whitespace-pre-line">
+                                ${escapeHTML(a.note)}
+                            </div>
+                        ` : ''}
+
+                        ${!isDone ? `
+                            <div class="pt-1 flex justify-end">
+                                <button onclick="markApptCompletedAndNext('${c.id}', '${a.id}')"
+                                    class="text-[11px] font-prompt font-semibold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 px-2.5 py-1 rounded-lg border border-emerald-200 transition-colors">
+                                    ✓ บันทึกเสร็จสิ้น / นัดครั้งถัดไป
+                                </button>
+                            </div>
+                        ` : ''}
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function markApptCompletedAndNext(caseId, apptId) {
+            const c = state.cases.find(x => x.id === caseId);
+            if (!c) return;
+            const a = (c.appointments || []).find(x => x.id === apptId);
+            if (!a) return;
+            a.status = 'completed';
+            saveCasesToStorage();
+            openCaseDetail(caseId);
+            renderApp();
+            showToast('บันทึกสถานะเสร็จสิ้นแล้ว สามารถกด "+ เพิ่มวันนัดในคดีนี้" เพื่อลงนัดถัดไป');
+        }
+
+        // ==========================================
+        // 8. CASE FORM (ADD / EDIT)
+        // ==========================================
+        function openCaseFormModal(caseId = null) {
+            const form = document.getElementById('form-case');
+            form.reset();
+            document.getElementById('input-case-id').value = caseId || '';
+
+            if (caseId) {
+                const c = state.cases.find(x => x.id === caseId);
+                if (!c) return;
+                document.getElementById('case-form-heading').textContent = 'แก้ไขข้อมูลแฟ้มคดี';
+                document.querySelector(`input[name="case-role"][value="${c.role || 'plaintiff'}"]`).checked = true;
+                document.getElementById('input-black-no').value = c.blackNo || '';
+                document.getElementById('input-red-no').value = c.redNo || '';
+                document.getElementById('input-court').value = c.court || '';
+                document.getElementById('input-room').value = c.room || '';
+                document.getElementById('input-client-name').value = c.clientName || '';
+                document.getElementById('input-client-phone').value = c.clientPhone || '';
+                document.getElementById('input-opponent-name').value = c.opponentName || '';
+                document.getElementById('input-opponent-phone').value = c.opponentPhone || '';
+                document.getElementById('input-opposing-lawyer-name').value = c.opposingLawyerName || '';
+                document.getElementById('input-opposing-lawyer-phone').value = c.opposingLawyerPhone || '';
+                document.getElementById('input-case-notes').value = c.notes || '';
+            } else {
+                document.getElementById('case-form-heading').textContent = 'เพิ่มแฟ้มคดีใหม่';
+                document.querySelector('input[name="case-role"][value="plaintiff"]').checked = true;
+                document.getElementById('input-room').value = '1';
+            }
+
+            document.getElementById('sheet-case-form').classList.remove('hidden');
+        }
+
+        function handleSaveCase(e) {
+            e.preventDefault();
+            const caseId = document.getElementById('input-case-id').value;
+            const roleEl = document.querySelector('input[name="case-role"]:checked');
+            const payload = {
+                role: roleEl ? roleEl.value : 'plaintiff',
+                blackNo: document.getElementById('input-black-no').value.trim(),
+                redNo: document.getElementById('input-red-no').value.trim(),
+                court: document.getElementById('input-court').value.trim(),
+                room: document.getElementById('input-room').value.trim() || '1',
+                clientName: document.getElementById('input-client-name').value.trim(),
+                clientPhone: document.getElementById('input-client-phone').value.trim(),
+                opponentName: document.getElementById('input-opponent-name').value.trim(),
+                opponentPhone: document.getElementById('input-opponent-phone').value.trim(),
+                opposingLawyerName: document.getElementById('input-opposing-lawyer-name').value.trim(),
+                opposingLawyerPhone: document.getElementById('input-opposing-lawyer-phone').value.trim(),
+                notes: document.getElementById('input-case-notes').value.trim()
+            };
+
+            if (caseId) {
+                const idx = state.cases.findIndex(x => x.id === caseId);
+                if (idx !== -1) {
+                    state.cases[idx] = { ...state.cases[idx], ...payload };
+                    saveCasesToStorage();
+                    closeSheet('sheet-case-form');
+                    renderApp();
+                    if (state.activeCaseId === caseId) {
+                        openCaseDetail(caseId);
+                    }
+                    showToast('อัปเดตข้อมูลแฟ้มคดีเรียบร้อย');
+                }
+            } else {
+                const newCase = {
+                    id: 'case_' + Date.now(),
+                    ...payload,
+                    appointments: []
+                };
+                state.cases.unshift(newCase);
+                saveCasesToStorage();
+                closeSheet('sheet-case-form');
+                renderApp();
+                openCaseDetail(newCase.id);
+                showToast('สร้างแฟ้มคดีใหม่เรียบร้อย');
+            }
+        }
+
+        function promptDeleteCase(caseId) {
+            const c = state.cases.find(x => x.id === caseId);
+            if (!c) return;
+            openConfirmDialog(
+                'ลบแฟ้มคดีนี้?',
+                `ต้องการลบคดีดำ ${c.blackNo} พร้อมวันนัดทั้งหมดในคดีนี้ใช่หรือไม่?`,
+                () => {
+                    state.cases = state.cases.filter(x => x.id !== caseId);
+                    saveCasesToStorage();
+                    closeSheet('sheet-case-detail');
+                    renderApp();
+                    showToast('ลบแฟ้มคดีเรียบร้อย');
+                }
+            );
+        }
+
+        // ==========================================
+        // 9. APPOINTMENT FORM (พ.ศ. DD/MM/YYYY & 24HR)
+        // ==========================================
+        function initCustomDateAndTimeSelectors() {
+            // Quick appointment type chips
+            const chipsContainer = document.getElementById('quick-type-chips');
+            if (chipsContainer) {
+                chipsContainer.innerHTML = QUICK_APPT_TYPES.map(t => `
+                    <button type="button" onclick="selectQuickApptType('${escapeHTML(t.label)}', ${t.isDeadline})"
+                        class="px-2.5 py-1.5 rounded-xl text-xs font-prompt font-medium border transition-colors ${t.isDeadline ? 'bg-rose-50 text-rose-700 border-rose-200 hover:bg-rose-100' : 'bg-slate-100 text-slate-700 border-slate-200 hover:bg-orange-50 hover:text-orange-700 hover:border-orange-200'}">
+                        ${escapeHTML(t.label)}
+                    </button>
+                `).join('');
+            }
+
+            // Buddhist Era (พ.ศ.) Month selector
+            const monthSel = document.getElementById('sel-be-month');
+            if (monthSel) {
+                monthSel.innerHTML = THAI_MONTHS_FULL.map((name, idx) => {
+                    const val = String(idx + 1).padStart(2, '0');
+                    return `<option value="${val}">${name}</option>`;
+                }).join('');
+            }
+
+            // Buddhist Era (พ.ศ.) Year selector (stored as CE value, displayed as BE พ.ศ.)
+            const yearSel = document.getElementById('sel-be-year');
+            if (yearSel) {
+                const currentCE = new Date().getFullYear();
+                let yearOpts = '';
+                for (let y = currentCE - 2; y <= currentCE + 10; y++) {
+                    yearOpts += `<option value="${y}">${y + 543}</option>`;
+                }
+                yearSel.innerHTML = yearOpts;
+            }
+
+            populateDayOptions(31, 1);
+
+            // 24-Hour selector (00 - 23)
+            const hourSel = document.getElementById('sel-time-hour');
+            if (hourSel) {
+                let hourOpts = '';
+                for (let h = 0; h < 24; h++) {
+                    const hStr = String(h).padStart(2, '0');
+                    hourOpts += `<option value="${hStr}" ${h === 9 ? 'selected' : ''}>${hStr}</option>`;
+                }
+                hourSel.innerHTML = hourOpts;
+            }
+        }
+
+        function selectQuickApptType(label, isDeadline) {
+            document.getElementById('input-appt-title').value = label;
+            document.getElementById('chk-is-deadline').checked = Boolean(isDeadline);
+            toggleDeadlineTimeUI();
+        }
+
+        function populateDayOptions(maxDays, selectedDay = 1) {
+            const daySel = document.getElementById('sel-be-day');
+            if (!daySel) return;
+            let opts = '';
+            for (let d = 1; d <= maxDays; d++) {
+                const dStr = String(d).padStart(2, '0');
+                opts += `<option value="${dStr}" ${d === selectedDay ? 'selected' : ''}>${dStr}</option>`;
+            }
+            daySel.innerHTML = opts;
+        }
+
+        function onMonthOrYearChange() {
+            const yCE = parseInt(document.getElementById('sel-be-year').value, 10) || new Date().getFullYear();
+            const m = parseInt(document.getElementById('sel-be-month').value, 10) || 1;
+            const curDay = parseInt(document.getElementById('sel-be-day').value, 10) || 1;
+            const maxDays = new Date(yCE, m, 0).getDate();
+            populateDayOptions(maxDays, Math.min(curDay, maxDays));
+            updateDatePreview();
+        }
+
+        function updateDatePreview() {
+            const d = document.getElementById('sel-be-day').value || '01';
+            const m = document.getElementById('sel-be-month').value || '01';
+            const yCE = parseInt(document.getElementById('sel-be-year').value, 10) || new Date().getFullYear();
+            document.getElementById('preview-be-date').textContent = `${d}/${m}/${yCE + 543}`;
+        }
+
+        function updateTimePreview() {
+            const h = document.getElementById('sel-time-hour').value || '09';
+            const min = document.getElementById('sel-time-minute').value || '00';
+            document.getElementById('preview-24h-time').textContent = `${h}:${min} น.`;
+        }
+
+        function toggleDeadlineTimeUI() {
+            const isDeadline = document.getElementById('chk-is-deadline').checked;
+            const wrapper = document.getElementById('time-selector-wrapper');
+            if (isDeadline) {
+                wrapper.classList.add('opacity-40', 'pointer-events-none');
+            } else {
+                wrapper.classList.remove('opacity-40', 'pointer-events-none');
+            }
+        }
+
+        function openApptFormModal(caseId, apptId = null) {
+            const c = state.cases.find(x => x.id === caseId);
+            if (!c) return;
+
+            const form = document.getElementById('form-appt');
+            form.reset();
+            document.getElementById('input-appt-case-id').value = caseId;
+            document.getElementById('input-appt-id').value = apptId || '';
+            document.getElementById('appt-form-case-sub').textContent = `คดีดำ ${c.blackNo} • ${c.court}`;
+
+            let targetISO = state.selectedDateISO || getSystemTodayISO();
+
+            if (apptId) {
+                const a = (c.appointments || []).find(x => x.id === apptId);
+                if (!a) return;
+                document.getElementById('appt-form-heading').textContent = 'แก้ไขวันนัดในคดี';
+                document.getElementById('input-appt-title').value = a.title || '';
+                document.getElementById('chk-is-deadline').checked = Boolean(a.isDeadline);
+                targetISO = a.dateISO || targetISO;
+
+                const [hPart, mPart] = (a.time || '09:00').split(':');
+                document.getElementById('sel-time-hour').value = hPart || '09';
+                document.getElementById('sel-time-minute').value = (mPart === '30') ? '30' : '00';
+                document.getElementById('input-appt-room').value = a.room || '';
+                document.getElementById('input-appt-status').value = a.status || 'pending';
+                document.getElementById('input-appt-note').value = a.note || '';
+            } else {
+                document.getElementById('appt-form-heading').textContent = 'เพิ่มวันนัดในคดี';
+                document.getElementById('chk-is-deadline').checked = false;
+                document.getElementById('sel-time-hour').value = '09';
+                document.getElementById('sel-time-minute').value = '00';
+                document.getElementById('input-appt-room').value = c.room || '1';
+                document.getElementById('input-appt-status').value = 'pending';
+            }
+
+            const [yStr, mStr, dStr] = targetISO.split('-');
+            document.getElementById('sel-be-year').value = String(parseInt(yStr, 10));
+            document.getElementById('sel-be-month').value = mStr;
+            onMonthOrYearChange();
+            document.getElementById('sel-be-day').value = dStr;
+
+            updateDatePreview();
+            updateTimePreview();
+            toggleDeadlineTimeUI();
+            document.getElementById('sheet-appt-form').classList.remove('hidden');
+        }
+
+        function handleSaveAppt(e) {
+            e.preventDefault();
+            const caseId = document.getElementById('input-appt-case-id').value;
+            const apptId = document.getElementById('input-appt-id').value;
+            const c = state.cases.find(x => x.id === caseId);
+            if (!c) return;
+
+            const yCE = document.getElementById('sel-be-year').value;
+            const mStr = document.getElementById('sel-be-month').value;
+            const dStr = document.getElementById('sel-be-day').value;
+            const dateISO = `${yCE}-${mStr}-${dStr}`;
+
+            const isDeadline = document.getElementById('chk-is-deadline').checked;
+            const hour = document.getElementById('sel-time-hour').value;
+            const minute = document.getElementById('sel-time-minute').value;
+
+            const apptObj = {
+                title: document.getElementById('input-appt-title').value.trim(),
+                dateISO,
+                isDeadline,
+                time: isDeadline ? '' : `${hour}:${minute}`,
+                room: document.getElementById('input-appt-room').value.trim(),
+                status: document.getElementById('input-appt-status').value,
+                note: document.getElementById('input-appt-note').value.trim()
+            };
+
+            if (!c.appointments) c.appointments = [];
+
+            if (apptId) {
+                const idx = c.appointments.findIndex(x => x.id === apptId);
+                if (idx !== -1) {
+                    c.appointments[idx] = { ...c.appointments[idx], ...apptObj };
+                }
+                showToast('อัปเดตวันนัดเรียบร้อย');
+            } else {
+                c.appointments.push({
+                    id: 'appt_' + Date.now(),
+                    ...apptObj
+                });
+                showToast('เพิ่มวันนัดในคดีเรียบร้อย');
+            }
+
+            // Sync calendar focus to the saved appointment date
+            state.selectedDateISO = dateISO;
+            state.calYearCE = parseInt(dateISO.split('-')[0], 10);
+            state.calMonthIdx = parseInt(dateISO.split('-')[1], 10) - 1;
+
+            saveCasesToStorage();
+            closeSheet('sheet-appt-form');
+            openCaseDetail(caseId);
+            renderApp();
+        }
+
+        function promptDeleteAppt(caseId, apptId) {
+            openConfirmDialog(
+                'ลบรายการนัดนี้?',
+                'ต้องการลบนัดหมายหรือวันครบกำหนดนี้ออกจากแฟ้มคดีใช่หรือไม่?',
+                () => {
+                    const c = state.cases.find(x => x.id === caseId);
+                    if (c && c.appointments) {
+                        c.appointments = c.appointments.filter(x => x.id !== apptId);
+                        saveCasesToStorage();
+                        openCaseDetail(caseId);
+                        renderApp();
+                        showToast('ลบรายการนัดเรียบร้อย');
+                    }
+                }
+            );
+        }
+
+        // ==========================================
+        // 10. NAVIGATION, SEARCH & BACKUP
+        // ==========================================
+        function switchTab(tab) {
+            state.activeTab = tab;
+            document.getElementById('main-scroll-area').scrollTop = 0;
+            renderApp();
+        }
+
+        function shiftMonth(delta) {
+            state.calMonthIdx += delta;
+            if (state.calMonthIdx > 11) {
+                state.calMonthIdx = 0;
+                state.calYearCE++;
+            } else if (state.calMonthIdx < 0) {
+                state.calMonthIdx = 11;
+                state.calYearCE--;
+            }
+            renderCalendarTab();
+        }
+
+        function jumpToToday() {
+            const todayISO = getSystemTodayISO();
+            state.selectedDateISO = todayISO;
+            state.calYearCE = parseInt(todayISO.split('-')[0], 10);
+            state.calMonthIdx = parseInt(todayISO.split('-')[1], 10) - 1;
+            renderCalendarTab();
+        }
+
+        function selectCalendarDate(iso) {
+            state.selectedDateISO = iso;
+            renderCalendarTab();
+        }
+
+        function setRoleFilter(role) {
+            state.roleFilter = role;
+            renderCasesTab();
+        }
+
+        function toggleSearchBar() {
+            const box = document.getElementById('top-search-container');
+            const input = document.getElementById('global-search-input');
+            if (box.classList.contains('hidden')) {
+                box.classList.remove('hidden');
+                input.focus();
+            } else {
+                box.classList.add('hidden');
+                if (state.searchQuery) {
+                    clearSearch();
+                }
+            }
+        }
+
+        function handleSearch(val) {
+            state.searchQuery = val;
+            const clearBtn = document.getElementById('btn-clear-search');
+            if (val.trim()) {
+                clearBtn.classList.remove('hidden');
+            } else {
+                clearBtn.classList.add('hidden');
+            }
+            renderApp();
+        }
+
+        function clearSearch() {
+            state.searchQuery = '';
+            document.getElementById('global-search-input').value = '';
+            document.getElementById('btn-clear-search').classList.add('hidden');
+            renderApp();
+        }
+
+        function openBackupSheet() {
+            document.getElementById('sheet-backup').classList.remove('hidden');
+        }
+
+        function exportBackupJSON() {
+            const jsonStr = JSON.stringify(state.cases, null, 2);
+            const blob = new Blob([jsonStr], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            const beDateFile = formatBEDate(getSystemTodayISO()).replace(/\//g, '-');
+            a.href = url;
+            a.download = `CaseDesk-Backup-${beDateFile}.json`;
+            a.click();
+            URL.revokeObjectURL(url);
+            closeSheet('sheet-backup');
+            showToast('ส่งออกไฟล์สำรองข้อมูลเรียบร้อย');
+        }
+
+        function importBackupJSON(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(ev) {
+                try {
+                    const parsed = JSON.parse(ev.target.result);
+                    if (Array.isArray(parsed)) {
+                        state.cases = parsed;
+                        saveCasesToStorage();
+                        closeSheet('sheet-backup');
+                        renderApp();
+                        showToast(`นำเข้าข้อมูลสำเร็จ (${parsed.length} คดี)`);
+                    } else {
+                        showToast('รูปแบบไฟล์ JSON ไม่ถูกต้อง');
+                    }
+                } catch (err) {
+                    showToast('ไม่สามารถอ่านไฟล์ JSON ได้');
+                }
+            };
+            reader.readAsText(file);
+            event.target.value = '';
+        }
+
+        // ==========================================
+        // 11. SHEET & DIALOG HELPERS
+        // ==========================================
+        function closeSheet(id) {
+            document.getElementById(id).classList.add('hidden');
+        }
+
+        function openConfirmDialog(title, msg, onConfirm) {
+            document.getElementById('confirm-dialog-title').textContent = title;
+            document.getElementById('confirm-dialog-msg').textContent = msg;
+            const okBtn = document.getElementById('confirm-dialog-ok');
+            okBtn.onclick = () => {
+                closeSheet('dialog-confirm');
+                onConfirm();
+            };
+            document.getElementById('dialog-confirm').classList.remove('hidden');
+        }
+
+        let toastTimeout = null;
+        function showToast(msg) {
+            const toast = document.getElementById('app-toast');
+            document.getElementById('app-toast-text').textContent = msg;
+            toast.classList.remove('hidden');
+            if (toastTimeout) clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                toast.classList.add('hidden');
+            }, 2800);
+        }
+
+        // ==========================================
+        // 12. BOOTSTRAP ON LOAD
+        // ==========================================
+        window.onload = function() {
+            initCustomDateAndTimeSelectors();
+            loadCasesFromStorage();
+            renderApp();
+        };
+    </script>
+</body>
+</html>
