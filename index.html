@@ -2,8 +2,19 @@
 <html lang="th">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>CaseDesk Mobile — สมุดนัดคดีทนายความ</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>สมุดนัดความ — CaseDesk Mobile</title>
+
+    <!-- PWA Full-Screen & Android Chrome Standalone Settings -->
+    <meta name="application-name" content="สมุดนัดความ">
+    <meta name="theme-color" content="#172033">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="สมุดนัดความ">
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%23EA580C'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' fill='%23FFFFFF' font-family='sans-serif' font-weight='bold' font-size='230'%3ECD%3C/text%3E%3C/svg%3E">
+    <link rel="manifest" href="data:application/manifest+json,%7B%22name%22%3A%22%E0%B8%AA%E0%B8%A1%E0%B8%B8%E0%B8%94%E0%B8%99%E0%B8%B1%E0%B8%94%E0%B8%84%E0%B8%A7%E0%B8%B2%E0%B8%A1%20-%20CaseDesk%22%2C%22short_name%22%3A%22%E0%B8%AA%E0%B8%A1%E0%B8%B8%E0%B8%94%E0%B8%99%E0%B8%B1%E0%B8%94%E0%B8%84%E0%B8%A7%E0%B8%B2%E0%B8%A1%22%2C%22start_url%22%3A%22.%22%2C%22scope%22%3A%22.%22%2C%22display%22%3A%22standalone%22%2C%22orientation%22%3A%22portrait%22%2C%22background_color%22%3A%22%23172033%22%2C%22theme_color%22%3A%22%23172033%22%2C%22icons%22%3A%5B%7B%22src%22%3A%22data%3Aimage%2Fsvg%2Bxml%2C%253Csvg%2520xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%2520viewBox%3D%270%25200%2520512%2520512%27%253E%253Crect%2520width%3D%27512%27%2520height%3D%27512%27%2520rx%3D%27112%27%2520fill%3D%27%2523EA580C%27%2F%253E%253Ctext%2520x%3D%2750%2525%27%2520y%3D%2754%2525%27%2520dominant-baseline%3D%27middle%27%2520text-anchor%3D%27middle%27%2520fill%3D%27%2523FFFFFF%27%2520font-family%3D%27sans-serif%27%2520font-weight%3D%27bold%27%2520font-size%3D%27230%27%253ECD%253C%2Ftext%253E%253C%2Fsvg%253E%22%2C%22sizes%22%3A%22192x192%20512x512%22%2C%22type%22%3A%22image%2Fsvg%2Bxml%22%2C%22purpose%22%3A%22any%20maskable%22%7D%5D%7D">
+
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Google Fonts: Prompt & Sarabun -->
@@ -109,16 +120,11 @@
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
                         </svg>
                     </button>
-                    <button onclick="exportBackupJSON()" aria-label="สำรองข้อมูล Export JSON" title="สำรองข้อมูล (Export JSON)"
+                    <button onclick="openSettingsSheet()" id="btn-open-settings" aria-label="ตั้งค่า" title="ตั้งค่า (Settings)"
                         class="w-9 h-9 rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-95 flex items-center justify-center text-slate-200 transition-all">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
-                        </svg>
-                    </button>
-                    <button onclick="document.getElementById('file-import-json').click()" aria-label="นำเข้าข้อมูล Import JSON" title="นำเข้าข้อมูล (Import JSON)"
-                        class="w-9 h-9 rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-95 flex items-center justify-center text-slate-200 transition-all">
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/>
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/>
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
                         </svg>
                     </button>
                 </div>
@@ -675,40 +681,69 @@
             </div>
         </div>
 
-        <!-- ==================== BOTTOM SHEET 4: BACKUP / RESTORE SETTINGS ==================== -->
-        <div id="sheet-backup" class="hidden absolute inset-0 z-50 bg-slate-900/60 backdrop-blur-2xs flex flex-col justify-end">
+        <!-- ==================== BOTTOM SHEET 4: SETTINGS (BACKUP & DUMMY DATA) ==================== -->
+        <div id="sheet-settings" class="hidden absolute inset-0 z-50 bg-slate-900/60 backdrop-blur-2xs flex flex-col justify-end">
             <div class="bg-white rounded-t-3xl p-5 animate-slide-up shadow-2xl space-y-4">
                 <div class="w-10 h-1 bg-slate-300 rounded-full mx-auto"></div>
                 <div class="flex items-center justify-between">
-                    <h3 class="font-prompt font-bold text-base text-slate-900">สำรองและกู้คืนข้อมูลคดี</h3>
-                    <button onclick="closeSheet('sheet-backup')" class="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center text-slate-500">
+                    <div class="flex items-center gap-2">
+                        <div class="w-8 h-8 rounded-xl bg-slate-100 flex items-center justify-center text-slate-700">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/>
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+                            </svg>
+                        </div>
+                        <h3 class="font-prompt font-bold text-base text-slate-900">ตั้งค่า (Settings)</h3>
+                    </div>
+                    <button onclick="closeSheet('sheet-settings')" class="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center text-slate-500">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
                         </svg>
                     </button>
                 </div>
 
-                <p class="text-xs text-slate-500 leading-relaxed">
-                    ข้อมูลแฟ้มคดีและนัดหมายทั้งหมดถูกบันทึกไว้ในเครื่องของคุณอัตโนมัติ คุณสามารถส่งออกไฟล์สำรอง (JSON) เพื่อเก็บไว้หรือย้ายไปยังอุปกรณ์อื่นได้
-                </p>
+                <!-- Section 1: JSON Backup & Restore -->
+                <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-2.5">
+                    <div>
+                        <h4 class="font-prompt font-bold text-xs text-slate-800">สำรองและกู้คืนข้อมูล (JSON)</h4>
+                        <p class="text-[11px] text-slate-500 mt-0.5 leading-relaxed">
+                            ส่งออกข้อมูลแฟ้มคดีทั้งหมดเป็นไฟล์ JSON เพื่อสำรองไว้หรือย้ายไปยังอุปกรณ์อื่น
+                        </p>
+                    </div>
 
-                <div class="space-y-2.5 pt-1">
                     <button onclick="exportBackupJSON()"
-                        class="w-full py-3 px-4 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-prompt font-semibold text-sm flex items-center justify-center gap-2">
+                        class="w-full py-2.5 px-4 rounded-xl bg-slate-900 hover:bg-slate-800 active:scale-[0.99] text-white font-prompt font-semibold text-xs flex items-center justify-center gap-2 transition-all">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
                         </svg>
-                        <span>สำรองข้อมูลเป็นไฟล์ JSON (Export)</span>
+                        <span>ส่งออกข้อมูลเป็นไฟล์ JSON (Export)</span>
                     </button>
 
                     <button onclick="document.getElementById('file-import-json').click()"
-                        class="w-full py-3 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-prompt font-semibold text-sm flex items-center justify-center gap-2">
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        class="w-full py-2.5 px-4 rounded-xl bg-white hover:bg-slate-100 active:scale-[0.99] text-slate-800 border border-slate-200 font-prompt font-semibold text-xs flex items-center justify-center gap-2 transition-all">
+                        <svg class="w-4 h-4 text-slate-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/>
                         </svg>
                         <span>นำเข้าไฟล์สำรองข้อมูล (Import JSON)</span>
                     </button>
                     <input type="file" id="file-import-json" accept=".json" class="hidden" onchange="importBackupJSON(event)">
+                </div>
+
+                <!-- Section 2: One-Time Dummy Data Removal (Auto-hides permanently once used) -->
+                <div id="settings-dummy-section" class="p-3.5 rounded-2xl bg-amber-50/70 border border-amber-200/80 space-y-2.5">
+                    <div>
+                        <h4 class="font-prompt font-bold text-xs text-amber-900">ข้อมูลตัวอย่างเริ่มต้น (Dummy Data)</h4>
+                        <p class="text-[11px] text-amber-800/80 mt-0.5 leading-relaxed">
+                            ลบคดีตัวอย่าง 3 คดีที่ระบบใส่ไว้ให้ในตอนเริ่มต้น (ไม่กระทบกับคดีที่คุณสร้างเอง)
+                        </p>
+                    </div>
+                    <button onclick="promptClearDummyData()"
+                        class="w-full py-2.5 px-4 rounded-xl bg-amber-600 hover:bg-amber-700 active:scale-[0.99] text-white font-prompt font-semibold text-xs flex items-center justify-center gap-1.5 transition-all">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
+                        </svg>
+                        <span>ลบข้อมูลตัวอย่างเริ่มต้น</span>
+                    </button>
                 </div>
             </div>
         </div>
@@ -745,6 +780,8 @@
         // 1. CONSTANTS & STATE
         // ==========================================
         const STORAGE_KEY = 'casedesk_mobile_be_v1';
+        const DUMMY_CLEARED_KEY = 'casedesk_dummy_cleared_v1';
+        const DUMMY_CASE_IDS = ['case_be_1', 'case_be_2', 'case_be_3'];
 
         const THAI_MONTHS_FULL = [
             'มกราคม', 'กุมภาพันธ์', 'มีนาคม', 'เมษายน', 'พฤษภาคม', 'มิถุนายน',
@@ -1803,8 +1840,42 @@
             renderApp();
         }
 
-        function openBackupSheet() {
-            document.getElementById('sheet-backup').classList.remove('hidden');
+        function hasRemainingDummyData() {
+            if (localStorage.getItem(DUMMY_CLEARED_KEY) === 'true') {
+                return false;
+            }
+            const exists = state.cases.some(c => DUMMY_CASE_IDS.includes(c.id));
+            if (!exists) {
+                localStorage.setItem(DUMMY_CLEARED_KEY, 'true');
+                return false;
+            }
+            return true;
+        }
+
+        function openSettingsSheet() {
+            const dummySection = document.getElementById('settings-dummy-section');
+            if (hasRemainingDummyData()) {
+                dummySection.classList.remove('hidden');
+            } else {
+                dummySection.classList.add('hidden');
+            }
+            document.getElementById('sheet-settings').classList.remove('hidden');
+        }
+
+        function promptClearDummyData() {
+            openConfirmDialog(
+                'ลบข้อมูลตัวอย่างเริ่มต้น?',
+                'ระบบจะลบคดีตัวอย่างทั้ง 3 คดีที่ใส่ไว้ตอนเริ่มต้น (คดีที่คุณสร้างเองจะยังคงอยู่) และซ่อนเมนูนี้ถาวร',
+                () => {
+                    state.cases = state.cases.filter(c => !DUMMY_CASE_IDS.includes(c.id));
+                    localStorage.setItem(DUMMY_CLEARED_KEY, 'true');
+                    saveCasesToStorage();
+                    document.getElementById('settings-dummy-section').classList.add('hidden');
+                    closeSheet('sheet-settings');
+                    renderApp();
+                    showToast('ลบข้อมูลตัวอย่างเรียบร้อยแล้ว');
+                }
+            );
         }
 
         function exportBackupJSON() {
@@ -1817,7 +1888,7 @@
             a.download = `CaseDesk-Backup-${beDateFile}.json`;
             a.click();
             URL.revokeObjectURL(url);
-            closeSheet('sheet-backup');
+            closeSheet('sheet-settings');
             showToast('ส่งออกไฟล์สำรองข้อมูลเรียบร้อย');
         }
 
@@ -1831,7 +1902,7 @@
                     if (Array.isArray(parsed)) {
                         state.cases = parsed;
                         saveCasesToStorage();
-                        closeSheet('sheet-backup');
+                        closeSheet('sheet-settings');
                         renderApp();
                         showToast(`นำเข้าข้อมูลสำเร็จ (${parsed.length} คดี)`);
                     } else {
