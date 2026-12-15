@@ -1,0 +1,1063 @@
+<!DOCTYPE html>
+<html lang="th" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CaseDesk — สมุดนัดความ | แอปจัดการวันนัดและแฟ้มคดีสำหรับทนายความไทย</title>
+
+    <!-- PWA Full-Screen & Android Chrome Standalone Settings -->
+    <meta name="application-name" content="สมุดนัดความ">
+    <meta name="theme-color" content="#172033">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="สมุดนัดความ">
+
+    <!-- ตั้งค่าไอคอนแอป (เชื่อมต่อกับ icon.png หรือ SVG สำรอง) -->
+    <script>
+        const CUSTOM_APP_ICON = 'icon.png';
+    </script>
+
+    <link id="app-icon" rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%23EA580C'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' fill='%23FFFFFF' font-family='sans-serif' font-weight='bold' font-size='230'%3ECD%3C/text%3E%3C/svg%3E">
+    <link id="app-apple-icon" rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%23EA580C'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' fill='%23FFFFFF' font-family='sans-serif' font-weight='bold' font-size='230'%3ECD%3C/text%3E%3C/svg%3E">
+    <link id="app-manifest" rel="manifest" href="data:application/manifest+json,%7B%22name%22%3A%22%E0%B8%AA%E0%B8%A1%E0%B8%B8%E0%B8%94%E0%B8%99%E0%B8%B1%E0%B8%94%E0%B8%84%E0%B8%A7%E0%B8%B2%E0%B8%A1%20-%20CaseDesk%22%2C%22short_name%22%3A%22%E0%B8%AA%E0%B8%A1%E0%B8%B8%E0%B8%94%E0%B8%99%E0%B8%B1%E0%B8%94%E0%B8%84%E0%B8%A7%E0%B8%B2%E0%B8%A1%22%2C%22start_url%22%3A%22.%22%2C%22scope%22%3A%22.%22%2C%22display%22%3A%22standalone%22%2C%22orientation%22%3A%22portrait%22%2C%22background_color%22%3A%22%23172033%22%2C%22theme_color%22%3A%22%23172033%22%2C%22icons%22%3A%5B%7B%22src%22%3A%22data%3Aimage%2Fsvg%2Bxml%2C%253Csvg%2520xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%2520viewBox%3D%270%25200%2520512%2520512%27%253E%253Crect%2520width%3D%27512%27%2520height%3D%27512%27%2520rx%3D%27112%27%2520fill%3D%27%2523EA580C%27%2F%253E%253Ctext%2520x%3D%2750%2525%27%2520y%3D%2754%2525%27%2520dominant-baseline%3D%27middle%27%2520text-anchor%3D%27middle%27%2520fill%3D%27%2523FFFFFF%27%2520font-family%3D%27sans-serif%27%2520font-weight%3D%27bold%27%2520font-size%3D%27230%27%253ECD%253C%2Ftext%253E%253C%2Fsvg%253E%22%2C%22sizes%22%3A%22192x192%20512x512%22%2C%22type%22%3A%22image%2Fsvg%2Bxml%22%2C%22purpose%22%3A%22any%20maskable%22%7D%5D%7D">
+
+    <script>
+        (function applyCustomAppIcon() {
+            if (!CUSTOM_APP_ICON || !CUSTOM_APP_ICON.trim()) return;
+            const resolvedIconUrl = new URL(CUSTOM_APP_ICON.trim(), window.location.href).href;
+            const iconEl = document.getElementById('app-icon');
+            const appleEl = document.getElementById('app-apple-icon');
+            const manifestEl = document.getElementById('app-manifest');
+
+            if (iconEl) {
+                iconEl.removeAttribute('type');
+                iconEl.href = resolvedIconUrl;
+            }
+            if (appleEl) {
+                appleEl.href = resolvedIconUrl;
+            }
+            if (manifestEl) {
+                const manifestObj = {
+                    name: 'สมุดนัดความ - CaseDesk',
+                    short_name: 'สมุดนัดความ',
+                    start_url: window.location.href,
+                    scope: new URL('./', window.location.href).href,
+                    display: 'standalone',
+                    orientation: 'portrait',
+                    background_color: '#172033',
+                    theme_color: '#172033',
+                    icons: [
+                        {
+                            src: resolvedIconUrl,
+                            sizes: '192x192 512x512',
+                            purpose: 'any maskable'
+                        }
+                    ]
+                };
+                manifestEl.href = 'data:application/manifest+json,' + encodeURIComponent(JSON.stringify(manifestObj));
+            }
+        })();
+    </script>
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Prompt & Sarabun -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&family=Sarabun:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Sarabun"', 'sans-serif'],
+                        display: ['"Prompt"', 'sans-serif'],
+                    },
+                    colors: {
+                        slate: {
+                            850: '#172033',
+                            900: '#0F172A',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Sarabun', sans-serif;
+        }
+        h1, h2, h3, h4, .font-prompt {
+            font-family: 'Prompt', sans-serif;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-850 antialiased selection:bg-orange-200 selection:text-orange-900">
+
+    <!-- ==================== STICKY HEADER ==================== -->
+    <header class="sticky top-0 z-40 w-full bg-slate-850/95 backdrop-blur-md border-b border-slate-700/60 transition-all">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <!-- App Icon -->
+                <div class="w-10 h-10 rounded-xl bg-orange-600 flex items-center justify-center shadow-md font-prompt font-bold text-white text-base">
+                    CD
+                </div>
+                <div>
+                    <span class="font-prompt font-bold text-lg text-white leading-tight block">CaseDesk</span>
+                    <span class="text-[10px] text-slate-300 font-medium tracking-wider block">สมุดนัดความ</span>
+                </div>
+            </div>
+
+            <!-- Desktop Navigation -->
+            <nav class="hidden md:flex items-center gap-6 lg:gap-8">
+                <a href="#features" class="text-slate-300 hover:text-white text-sm font-medium transition-colors">ฟีเจอร์เด่น</a>
+                <a href="#how-it-works" class="text-slate-300 hover:text-white text-sm font-medium transition-colors">วิธีใช้งาน</a>
+                <a href="#installation" class="text-slate-300 hover:text-white text-sm font-medium transition-colors">วิธีติดตั้งบนมือถือ</a>
+            </nav>
+
+            <div class="flex items-center gap-3">
+                <a href="app.html" 
+                   class="inline-flex items-center gap-2 bg-orange-600 hover:bg-orange-500 active:scale-95 text-white font-prompt font-semibold text-sm px-4 py-2 rounded-xl shadow-lg shadow-orange-600/20 transition-all">
+                    <span>เปิดใช้งาน "สมุดนัดความ" ทันที</span>
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/>
+                    </svg>
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <!-- ==================== HERO SECTION ==================== -->
+    <section class="relative bg-gradient-to-b from-slate-850 via-slate-900 to-slate-950 text-white overflow-hidden pt-12 pb-20 md:py-24">
+        <!-- Background decorative elements -->
+        <div class="absolute inset-0 opacity-10 pointer-events-none">
+            <div class="absolute -top-40 -left-40 w-96 h-96 rounded-full bg-orange-500 blur-3xl"></div>
+            <div class="absolute top-20 right-0 w-80 h-80 rounded-full bg-indigo-500 blur-3xl"></div>
+        </div>
+
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-8 items-center">
+                
+                <!-- Left Content -->
+                <div class="lg:col-span-7 text-center lg:text-left space-y-6">
+                    <div class="inline-flex items-center gap-2 bg-slate-800/80 border border-slate-700 px-3.5 py-1.5 rounded-full text-xs font-medium text-orange-400">
+                        <span class="flex h-2 w-2 rounded-full bg-emerald-500 animate-pulse"></span>
+                        Offline-First Web App • ปลอดภัย ความเป็นส่วนตัว 100%
+                    </div>
+
+                    <h1 class="font-prompt font-extrabold text-3xl sm:text-4xl md:text-5xl lg:text-6xl tracking-tight leading-tight">
+                        CaseDesk — <br class="hidden sm:inline">
+                        <span class="text-transparent bg-clip-text bg-gradient-to-r from-orange-400 via-orange-500 to-amber-300">สมุดนัดความ</span>
+                    </h1>
+
+                    <p class="text-base sm:text-lg text-slate-300 max-w-2xl mx-auto lg:mx-0 leading-relaxed font-light">
+                        แอปพลิเคชันจัดระเบียบแฟ้มคดีและปฏิทินนัดหมายศาลสำหรับทนายความไทย 
+                        เก็บข้อมูลในเครื่องคุณ 100% ปลอดภัย ไม่ต้องลงทะเบียน ไม่ส่งข้อมูลขึ้นคลาวด์ 
+                        พร้อมติดตั้งลงหน้าจอโฮมเพื่อใช้งานเต็มหน้าจอเหมือนแอปมือถือแท้
+                    </p>
+
+                    <!-- Quick Trust Badges -->
+                    <div class="flex flex-wrap justify-center lg:justify-start gap-2.5 pt-2">
+                        <span class="inline-flex items-center gap-1.5 bg-slate-800/50 border border-slate-700/60 px-3 py-1.5 rounded-lg text-xs font-medium text-slate-200">
+                            🔒 ข้อมูลส่วนตัว 100%
+                        </span>
+                        <span class="inline-flex items-center gap-1.5 bg-slate-800/50 border border-slate-700/60 px-3 py-1.5 rounded-lg text-xs font-medium text-slate-200">
+                            📅 วันหยุดศาลยุติธรรม 2570 (ครบ 23 วัน)
+                        </span>
+                        <span class="inline-flex items-center gap-1.5 bg-slate-800/50 border border-slate-700/60 px-3 py-1.5 rounded-lg text-xs font-medium text-slate-200">
+                            ✈️ ใช้งานออฟไลน์ได้
+                        </span>
+                        <span class="inline-flex items-center gap-1.5 bg-slate-800/50 border border-slate-700/60 px-3 py-1.5 rounded-lg text-xs font-medium text-slate-200">
+                            📥 ส่งออก/นำเข้า JSON ได้ตลอดเวลา
+                        </span>
+                    </div>
+
+                    <!-- Call to Actions -->
+                    <div class="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-4 pt-4">
+                        <a href="app.html" 
+                           class="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-orange-600 hover:bg-orange-500 active:scale-95 text-white font-prompt font-bold text-base px-8 py-3.5 rounded-xl shadow-xl shadow-orange-600/30 transition-all">
+                            <span>เปิดใช้งาน "สมุดนัดความ" ทันที</span>
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/>
+                            </svg>
+                        </a>
+                        <a href="#installation" 
+                           class="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-slate-800 hover:bg-slate-700 active:scale-95 text-slate-200 border border-slate-700 font-prompt font-semibold text-base px-8 py-3.5 rounded-xl transition-all">
+                            <span>ดูวิธีติดตั้งลงมือถือ (PWA)</span>
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z"/>
+                            </svg>
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Right Device Mockup -->
+                <div class="lg:col-span-5 flex justify-center relative">
+                    <!-- Glowing aura behind phone -->
+                    <div class="absolute w-72 h-72 bg-orange-500/20 blur-3xl -z-10 rounded-full top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2"></div>
+
+                    <!-- Mobile App Frame Container -->
+                    <div class="relative w-full max-w-[320px] rounded-[40px] border-[10px] border-slate-800 bg-slate-900 shadow-2xl overflow-hidden aspect-[9/19]">
+                        <!-- Dynamic Island / Speaker notch -->
+                        <div class="absolute top-2.5 left-1/2 -translate-x-1/2 w-24 h-5 bg-black rounded-full z-30 flex items-center justify-center">
+                            <div class="w-2.5 h-2.5 rounded-full bg-slate-900 ml-1"></div>
+                        </div>
+
+                        <!-- App Screen Mockup -->
+                        <div class="w-full h-full flex flex-col bg-slate-100 text-slate-850 text-[11px] select-none">
+                            <!-- App Header -->
+                            <div class="bg-slate-850 text-white px-3 pt-6 pb-2.5 shrink-0 flex items-center justify-between">
+                                <div class="flex items-center gap-1.5">
+                                    <div class="w-6 h-6 rounded-md bg-orange-600 flex items-center justify-center text-[10px] font-bold font-prompt">CD</div>
+                                    <div>
+                                        <span class="font-prompt font-bold text-xs leading-none block">CaseDesk</span>
+                                        <span class="text-[9px] text-slate-300 leading-none">สมุดนัดความ</span>
+                                    </div>
+                                </div>
+                                <div class="flex items-center gap-1">
+                                    <span class="w-6 h-6 rounded-lg bg-slate-800 flex items-center justify-center text-slate-300">🔍</span>
+                                    <span class="w-6 h-6 rounded-lg bg-slate-800 flex items-center justify-center text-slate-300">⚙️</span>
+                                </div>
+                            </div>
+
+                            <!-- Calendar UI Mockup -->
+                            <div class="p-2.5 space-y-2 flex-1 overflow-hidden">
+                                <!-- Calendar Card -->
+                                <div class="bg-white rounded-xl border border-slate-200/80 p-2 space-y-1.5 shadow-2xs">
+                                    <div class="flex items-center justify-between font-prompt font-bold text-xs px-1">
+                                        <span>ธันวาคม 2569</span>
+                                        <span class="text-[9px] text-orange-600 bg-orange-50 px-1.5 py-0.5 rounded">วันนี้</span>
+                                    </div>
+                                    <!-- Days -->
+                                    <div class="grid grid-cols-7 text-center font-bold text-[8px] text-slate-400">
+                                        <span class="text-rose-500">อา</span><span>จ</span><span>อ</span><span>พ</span><span>พฤ</span><span>ศ</span><span>ส</span>
+                                    </div>
+                                    <div class="grid grid-cols-7 gap-1 text-center font-medium text-[9px]">
+                                        <span class="text-slate-300">29</span><span class="text-slate-300">30</span>
+                                        <span>1</span><span>2</span><span>3</span><span>4</span><span>5</span>
+                                        <span>6</span><span class="bg-orange-500 text-white rounded font-bold">7</span><span>8</span><span>9</span><span>10</span><span>11</span><span>12</span>
+                                        <span>13</span><span class="bg-slate-900 text-white rounded font-bold">14</span><span>15</span><span class="font-bold text-rose-500 border border-rose-200 rounded bg-rose-50">16</span><span>17</span><span class="font-bold text-rose-600 bg-rose-100 rounded">18</span><span>19</span>
+                                    </div>
+                                </div>
+
+                                <!-- Selected Date Heading -->
+                                <div class="flex items-center justify-between px-1">
+                                    <div>
+                                        <span class="text-[8px] text-slate-400 block">รายการนัดประจำวันที่</span>
+                                        <span class="font-prompt font-bold text-xs text-slate-900">14/12/2569</span>
+                                    </div>
+                                    <span class="px-1.5 py-0.5 rounded-full text-[8px] bg-slate-200 text-slate-700 font-semibold">2 รายการ</span>
+                                </div>
+
+                                <!-- Agenda Items -->
+                                <div class="space-y-1.5">
+                                    <!-- Item 1 -->
+                                    <div class="bg-white rounded-xl p-2 border border-slate-200 shadow-3xs">
+                                        <div class="flex items-center gap-1 flex-wrap">
+                                            <span class="bg-slate-900 text-white px-1 py-0.5 rounded text-[8px] font-bold">09:00 น.</span>
+                                            <span class="font-bold text-slate-800">คดีดำ อ.1245/2569</span>
+                                            <span class="bg-amber-50 text-amber-800 border border-amber-200 rounded px-1 text-[7px]">จำเลย</span>
+                                        </div>
+                                        <div class="font-prompt font-bold text-[10px] text-slate-900 mt-1">นัดสอบคำให้การจำเลย</div>
+                                        <div class="text-[8px] text-slate-500">ศาลอาญา (รัชดาภิเษก) • บัลลังก์ 704</div>
+                                    </div>
+
+                                    <!-- Item 2 -->
+                                    <div class="bg-white rounded-xl p-2 border border-rose-200 shadow-3xs">
+                                        <div class="flex items-center gap-1 flex-wrap">
+                                            <span class="bg-rose-600 text-white px-1 py-0.5 rounded text-[8px] font-bold">วันครบกำหนด</span>
+                                            <span class="font-bold text-slate-800">คดีดำ พ.892/2569</span>
+                                            <span class="bg-indigo-50 text-indigo-700 border border-indigo-200 rounded px-1 text-[7px]">โจทก์</span>
+                                        </div>
+                                        <div class="font-prompt font-bold text-[10px] text-rose-700 mt-1">ครบกำหนดยื่นคำให้การ</div>
+                                        <div class="text-[8px] text-slate-500">ศาลแพ่งรัชดา • บัลลังก์ 402</div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Floating Action Button Mockup -->
+                            <div class="absolute bottom-14 right-3 bg-orange-600 text-white px-2 py-1.5 rounded-full flex items-center gap-1 shadow-md font-bold text-[9px]">
+                                <span>+ เพิ่มคดีใหม่</span>
+                            </div>
+
+                            <!-- Bottom Nav Mockup -->
+                            <div class="bg-white border-t border-slate-200 p-1.5 shrink-0 grid grid-cols-3 text-center text-[8px] font-bold text-slate-500">
+                                <div class="text-orange-600 font-bold flex flex-col items-center">
+                                    <span>📅</span><span>ปฏิทิน</span>
+                                </div>
+                                <div class="flex flex-col items-center">
+                                    <span>📁</span><span>แฟ้มคดี</span>
+                                </div>
+                                <div class="flex flex-col items-center">
+                                    <span>⏱️</span><span>นัดเร็วๆ นี้</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== HIGHLIGHT BANNER ==================== -->
+    <section class="bg-slate-100 py-8 border-y border-slate-200">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-6 text-center divide-y md:divide-y-0 md:divide-x divide-slate-200">
+                <div class="p-2">
+                    <span class="block font-prompt font-extrabold text-2xl md:text-3xl text-orange-600">100%</span>
+                    <span class="text-xs sm:text-sm text-slate-600 font-medium mt-1 block">เก็บข้อมูลในเครื่อง (Offline-First)</span>
+                </div>
+                <div class="p-2 pt-4 md:pt-2">
+                    <span class="block font-prompt font-extrabold text-2xl md:text-3xl text-slate-850">23 วัน</span>
+                    <span class="text-xs sm:text-sm text-slate-600 font-medium mt-1 block">วันหยุดราชการศาล พ.ศ. 2570</span>
+                </div>
+                <div class="p-2 pt-4 md:pt-2">
+                    <span class="block font-prompt font-extrabold text-2xl md:text-3xl text-slate-850">0 บาท</span>
+                    <span class="text-xs sm:text-sm text-slate-600 font-medium mt-1 block">ไม่มีโฆษณา • ไม่มีค่าบริการ</span>
+                </div>
+                <div class="p-2 pt-4 md:pt-2">
+                    <span class="block font-prompt font-extrabold text-2xl md:text-3xl text-slate-850">1 ไฟล์</span>
+                    <span class="text-xs sm:text-sm text-slate-600 font-medium mt-1 block">HTML ทำงานอิสระ ไม่ต้องเซิร์ฟเวอร์</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== FEATURES SECTION ==================== -->
+    <section id="features" class="py-16 md:py-24 bg-white">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            
+            <div class="text-center max-w-3xl mx-auto mb-16 space-y-3">
+                <h2 class="font-prompt font-bold text-xs uppercase tracking-wider text-orange-600">ฟีเจอร์เด่นของระบบ</h2>
+                <p class="font-prompt font-extrabold text-2xl sm:text-3xl md:text-4xl text-slate-900">ออกแบบเฉพาะตามกติกาศาลไทย</p>
+                <p class="text-sm sm:text-base text-slate-500">ทุกฟังก์ชันสร้างขึ้นจากความต้องการจริงของทนายความ เพื่อความสะดวก รวดเร็ว และเป็นระเบียบ</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                
+                <!-- Feature 1 -->
+                <div class="bg-slate-50 hover:bg-slate-100/80 rounded-2xl p-6 border border-slate-200/60 shadow-sm transition-all duration-300 hover:-translate-y-1">
+                    <div class="w-12 h-12 rounded-xl bg-orange-100 text-orange-600 flex items-center justify-center mb-5">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-6l-2-2H5a2 2 0 00-2 2z"/>
+                        </svg>
+                    </div>
+                    <h3 class="font-prompt font-bold text-lg text-slate-900 mb-2">ยึดแฟ้มคดีเป็นศูนย์กลาง (Case-Centric)</h3>
+                    <p class="text-slate-600 text-sm leading-relaxed">
+                        บันทึกเลขคดีดำ/แดง, ศาล, บัลลังก์, ข้อมูลติดต่อ 3 ฝ่าย (ลูกความ, คู่ความ, ทนายคู่ความ) พร้อมปุ่มโทรออกได้ทันที วันนัดและกำหนดการทั้งหมดผูกอยู่กับแฟ้มคดีอย่างเป็นระบบ
+                    </p>
+                </div>
+
+                <!-- Feature 2 -->
+                <div class="bg-slate-50 hover:bg-slate-100/80 rounded-2xl p-6 border border-slate-200/60 shadow-sm transition-all duration-300 hover:-translate-y-1">
+                    <div class="w-12 h-12 rounded-xl bg-indigo-100 text-indigo-600 flex items-center justify-center mb-5">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+                        </svg>
+                    </div>
+                    <h3 class="font-prompt font-bold text-lg text-slate-900 mb-2">ปฏิทินนัดหมายและวันครบกำหนด</h3>
+                    <p class="text-slate-600 text-sm leading-relaxed">
+                        แสดงผลปฏิทินรายเดือนอย่างชัดเจน แยกสีจุดนัดหมายและวันครบกำหนด (Deadline) แตะเพื่อดูรายการนัดประจำวัน พร้อมหน้า "นัดเร็วๆ นี้" แสดงไทม์ไลน์นัดหมายเรียงตามวันที่จากทุกคดี
+                    </p>
+                </div>
+
+                <!-- Feature 3 -->
+                <div class="bg-slate-50 hover:bg-slate-100/80 rounded-2xl p-6 border border-slate-200/60 shadow-sm transition-all duration-300 hover:-translate-y-1">
+                    <div class="w-12 h-12 rounded-xl bg-rose-100 text-rose-600 flex items-center justify-center mb-5">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                        </svg>
+                    </div>
+                    <h3 class="font-prompt font-bold text-lg text-slate-900 mb-2">วันหยุดราชการศาลยุติธรรม 2570</h3>
+                    <p class="text-slate-600 text-sm leading-relaxed">
+                        บรรจุวันหยุดศาล พ.ศ. 2570 ครบ 23 วัน แจ้งเตือนอัตโนมัติในฟอร์มหากเลือกวันที่ตรงกับวันหยุดศาล เพื่อป้องกันความผิดพลาดในการลงนัดความ
+                    </p>
+                </div>
+
+                <!-- Feature 4 -->
+                <div class="bg-slate-50 hover:bg-slate-100/80 rounded-2xl p-6 border border-slate-200/60 shadow-sm transition-all duration-300 hover:-translate-y-1">
+                    <div class="w-12 h-12 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center mb-5">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                        </svg>
+                    </div>
+                    <h3 class="font-prompt font-bold text-lg text-slate-900 mb-2">ระบบวันที่ พ.ศ. และเวลามาตรฐานศาล</h3>
+                    <p class="text-slate-600 text-sm leading-relaxed">
+                        ใช้รูปแบบ วัน/เดือน/ปี พ.ศ. (DD/MM/YYYY) เลือกวัน-เดือน-ปี ผ่าน Dropdown, กำหนดเวลาแบบ 24 ชั่วโมง (นาที 00 และ 30) พร้อมตัวเลือก "วันครบกำหนด (ไม่ระบุเวลา)"
+                    </p>
+                </div>
+
+                <!-- Feature 5 -->
+                <div class="bg-slate-50 hover:bg-slate-100/80 rounded-2xl p-6 border border-slate-200/60 shadow-sm transition-all duration-300 hover:-translate-y-1">
+                    <div class="w-12 h-12 rounded-xl bg-emerald-100 text-emerald-600 flex items-center justify-center mb-5">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 4H6a2 2 0 00-2 2v12a2 2 0 002 2h12a2 2 0 002-2V6a2 2 0 00-2-2h-2m-4-1v8m0 0l3-3m-3 3L9 8m-5 5h2.586a1 1 0 01.707.293l2.414 2.414a1 1 0 00.707.293h3.172a1 1 0 00.707-.293l2.414-2.414a1 1 0 01.707-.293H20"/>
+                        </svg>
+                    </div>
+                    <h3 class="font-prompt font-bold text-lg text-slate-900 mb-2">สำรองและกู้คืนข้อมูลปลอดภัย (JSON)</h3>
+                    <p class="text-slate-600 text-sm leading-relaxed">
+                        ส่งออกข้อมูลทั้งหมดเป็นไฟล์ JSON เพื่อสำรองหรือย้ายเครื่องได้อย่างง่ายดาย ปลอดภัย 100% ไม่มีใครเข้าถึงข้อมูลได้นอกจากคุณ
+                    </p>
+                </div>
+
+                <!-- Feature 6 -->
+                <div class="bg-slate-50 hover:bg-slate-100/80 rounded-2xl p-6 border border-slate-200/60 shadow-sm transition-all duration-300 hover:-translate-y-1">
+                    <div class="w-12 h-12 rounded-xl bg-sky-100 text-sky-600 flex items-center justify-center mb-5">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z"/>
+                        </svg>
+                    </div>
+                    <h3 class="font-prompt font-bold text-lg text-slate-900 mb-2">Progressive Web App (PWA)</h3>
+                    <p class="text-slate-600 text-sm leading-relaxed">
+                        เพิ่มไอคอนลงหน้าจอโฮมบน iPhone และ Android เปิดทำงานแบบเต็มหน้าจอ (Standalone) ไม่มีแถบเบราว์เซอร์ ทำงานแบบออฟไลน์ได้โดยไม่ต้องต่อเน็ต
+                    </p>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== HOW IT WORKS ==================== -->
+    <section id="how-it-works" class="py-16 md:py-24 bg-slate-50 border-y border-slate-200/60 relative overflow-hidden">
+        <!-- Background subtle geometric accents -->
+        <div class="absolute inset-0 pointer-events-none opacity-40">
+            <div class="absolute -top-24 -left-24 w-96 h-96 rounded-full bg-orange-100/50 blur-3xl"></div>
+            <div class="absolute -bottom-24 -right-24 w-96 h-96 rounded-full bg-indigo-100/40 blur-3xl"></div>
+        </div>
+
+        <div class="max-w-6xl mx-auto px-4 relative z-10">
+            <!-- Section Header -->
+            <div class="text-center max-w-2xl mx-auto mb-14 md:mb-20">
+                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-prompt font-semibold bg-orange-100 text-orange-700 mb-3">
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/>
+                    </svg>
+                    ขั้นตอนการใช้งาน
+                </span>
+                <h2 class="font-prompt font-bold text-2xl md:text-3xl lg:text-4xl text-slate-900 tracking-tight leading-tight">
+                    วิธีใช้งานสมุดนัดความใน <span class="text-orange-600">4 ขั้นตอนง่ายๆ</span>
+                </h2>
+                <p class="text-sm md:text-base text-slate-600 mt-3 font-normal leading-relaxed">
+                    ออกแบบมาเพื่อวิชาชีพทนายความโดยเฉพาะ ทำงานจบในเครื่องเดียว ไม่ซับซ้อน ไม่ต้องสมัครบัญชี ไม่ต้องต่อเน็ตก็บันทึกได้ทันที
+                </p>
+            </div>
+
+            <!-- Steps Timeline Grid -->
+            <div class="relative">
+                <!-- Connecting Line for Desktop (hidden on mobile) -->
+                <div class="hidden lg:block absolute top-1/2 left-8 right-8 h-0.5 border-t-2 border-dashed border-slate-200 -translate-y-20 z-0"></div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 md:gap-8 relative z-10">
+                    
+                    <!-- STEP 1 -->
+                    <div class="group bg-white rounded-2xl p-6 border border-slate-200/80 hover:border-orange-500/30 hover:shadow-lg hover:shadow-orange-500/5 transition-all duration-300 flex flex-col justify-between">
+                        <div>
+                            <!-- Step Badge & Icon -->
+                            <div class="flex items-center justify-between mb-5">
+                                <span class="flex items-center justify-center w-8 h-8 rounded-full bg-slate-900 text-white font-prompt font-bold text-sm tracking-tight">
+                                    01
+                                </span>
+                                <div class="w-12 h-12 rounded-xl bg-orange-50 text-orange-600 flex items-center justify-center shadow-sm group-hover:scale-110 group-hover:bg-orange-600 group-hover:text-white transition-all duration-300">
+                                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 13h6m-3-3v6m-9 1V4a2 2 0 012-2h6l2 2h6a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2z"/>
+                                    </svg>
+                                </div>
+                            </div>
+
+                            <!-- Title & Description -->
+                            <h3 class="font-prompt font-bold text-base md:text-lg text-slate-900 mb-2.5">
+                                สร้างแฟ้มคดีใหม่
+                            </h3>
+                            <p class="text-xs md:text-sm text-slate-500 leading-relaxed mb-4">
+                                กดปุ่ม <strong class="text-slate-800 font-semibold">+ เพิ่มคดีใหม่</strong> ระบุเลขคดีดำ/แดง, ชื่อศาล, บัลลังก์, ฝ่ายโจทก์หรือจำเลย พร้อมข้อมูลติดต่อลูกความ คู่ความ และทนายคู่ความ
+                            </p>
+                        </div>
+
+                        <!-- Micro Feature Tag -->
+                        <div class="pt-3 border-t border-slate-100 mt-2">
+                            <span class="inline-flex items-center gap-1 text-[11px] font-prompt font-semibold text-emerald-600">
+                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"/>
+                                </svg>
+                                กดโทรออกหาลูกความได้ทันที
+                            </span>
+                        </div>
+                    </div>
+
+                    <!-- STEP 2 -->
+                    <div class="group bg-white rounded-2xl p-6 border border-slate-200/80 hover:border-orange-500/30 hover:shadow-lg hover:shadow-orange-500/5 transition-all duration-300 flex flex-col justify-between">
+                        <div>
+                            <!-- Step Badge & Icon -->
+                            <div class="flex items-center justify-between mb-5">
+                                <span class="flex items-center justify-center w-8 h-8 rounded-full bg-slate-900 text-white font-prompt font-bold text-sm tracking-tight">
+                                    02
+                                </span>
+                                <div class="w-12 h-12 rounded-xl bg-orange-50 text-orange-600 flex items-center justify-center shadow-sm group-hover:scale-110 group-hover:bg-orange-600 group-hover:text-white transition-all duration-300">
+                                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+                                    </svg>
+                                </div>
+                            </div>
+
+                            <!-- Title & Description -->
+                            <h3 class="font-prompt font-bold text-base md:text-lg text-slate-900 mb-2.5">
+                                ลงวันนัด & วันครบกำหนด
+                            </h3>
+                            <p class="text-xs md:text-sm text-slate-500 leading-relaxed mb-4">
+                                บันทึกวันนัดศาลด้วยปุ่มลัด (ไต่สวนมูลฟ้อง, สืบพยาน, ฟังคำพิพากษา) หรือเลือก <strong class="text-rose-600 font-semibold">วันครบกำหนด (Deadline)</strong> ยื่นคำให้การ/อุทธรณ์/ฎีกา โดยระบุวันที่แบบ พ.ศ. (DD/MM/YYYY)
+                            </p>
+                        </div>
+
+                        <!-- Micro Feature Tag -->
+                        <div class="pt-3 border-t border-slate-100 mt-2">
+                            <span class="inline-flex items-center gap-1 text-[11px] font-prompt font-semibold text-rose-600">
+                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/>
+                                </svg>
+                                เตือนอัตโนมัติหากตรงวันหยุดศาล
+                            </span>
+                        </div>
+                    </div>
+
+                    <!-- STEP 3 -->
+                    <div class="group bg-white rounded-2xl p-6 border border-slate-200/80 hover:border-orange-500/30 hover:shadow-lg hover:shadow-orange-500/5 transition-all duration-300 flex flex-col justify-between">
+                        <div>
+                            <!-- Step Badge & Icon -->
+                            <div class="flex items-center justify-between mb-5">
+                                <span class="flex items-center justify-center w-8 h-8 rounded-full bg-slate-900 text-white font-prompt font-bold text-sm tracking-tight">
+                                    03
+                                </span>
+                                <div class="w-12 h-12 rounded-xl bg-orange-50 text-orange-600 flex items-center justify-center shadow-sm group-hover:scale-110 group-hover:bg-orange-600 group-hover:text-white transition-all duration-300">
+                                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01"/>
+                                    </svg>
+                                </div>
+                            </div>
+
+                            <!-- Title & Description -->
+                            <h3 class="font-prompt font-bold text-base md:text-lg text-slate-900 mb-2.5">
+                                ตรวจปฏิทิน & ค้นหาด่วน
+                            </h3>
+                            <p class="text-xs md:text-sm text-slate-500 leading-relaxed mb-4">
+                                เช็กภาพรวมนัดหมายผ่านปฏิทินรายเดือนที่มีจุดสัญลักษณ์สีส้ม/แดง, แท็บ <strong class="text-slate-800 font-semibold">นัดเร็วๆ นี้</strong> เรียงลำดับเวลากระชับ, หรือพิมพ์ค้นหาเลขคดี/ชื่อศาลใน 1 วินาที
+                            </p>
+                        </div>
+
+                        <!-- Micro Feature Tag -->
+                        <div class="pt-3 border-t border-slate-100 mt-2">
+                            <span class="inline-flex items-center gap-1 text-[11px] font-prompt font-semibold text-indigo-600">
+                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z"/>
+                                </svg>
+                                กรองแยกฝ่ายโจทก์-จำเลยได้ง่าย
+                            </span>
+                        </div>
+                    </div>
+
+                    <!-- STEP 4 -->
+                    <div class="group bg-white rounded-2xl p-6 border border-slate-200/80 hover:border-orange-500/30 hover:shadow-lg hover:shadow-orange-500/5 transition-all duration-300 flex flex-col justify-between">
+                        <div>
+                            <!-- Step Badge & Icon -->
+                            <div class="flex items-center justify-between mb-5">
+                                <span class="flex items-center justify-center w-8 h-8 rounded-full bg-slate-900 text-white font-prompt font-bold text-sm tracking-tight">
+                                    04
+                                </span>
+                                <div class="w-12 h-12 rounded-xl bg-orange-50 text-orange-600 flex items-center justify-center shadow-sm group-hover:scale-110 group-hover:bg-orange-600 group-hover:text-white transition-all duration-300">
+                                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/>
+                                    </svg>
+                                </div>
+                            </div>
+
+                            <!-- Title & Description -->
+                            <h3 class="font-prompt font-bold text-base md:text-lg text-slate-900 mb-2.5">
+                                บันทึกผล & สำรองข้อมูล
+                            </h3>
+                            <p class="text-xs md:text-sm text-slate-500 leading-relaxed mb-4">
+                                จดบันทึกหลังลงจากบัลลังก์, ทำเครื่องหมายเสร็จสิ้นนัดเดิมเพื่อลงนัดถัดไป และสามารถ <strong class="text-slate-800 font-semibold">ส่งออกไฟล์ JSON (Export)</strong> เก็บสำรองไว้ในคอมพิวเตอร์หรือเครื่องอื่นได้อิสระ
+                            </p>
+                        </div>
+
+                        <!-- Micro Feature Tag -->
+                        <div class="pt-3 border-t border-slate-100 mt-2">
+                            <span class="inline-flex items-center gap-1 text-[11px] font-prompt font-semibold text-orange-600">
+                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/>
+                                </svg>
+                                ข้อมูลเป็นส่วนตัว 100% ไม่ส่งขึ้นคลาวด์
+                            </span>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+            <!-- Quick Walkthrough Tip Banner -->
+            <div class="mt-12 md:mt-16 bg-slate-900 text-white rounded-2xl p-5 md:p-6 shadow-md border border-slate-800/60 max-w-4xl mx-auto">
+                <div class="flex flex-col sm:flex-row items-start sm:items-center gap-4">
+                    <div class="w-12 h-12 rounded-xl bg-orange-600 flex items-center justify-center shrink-0 shadow-inner">
+                        <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                        </svg>
+                    </div>
+                    <div class="flex-1">
+                        <h4 class="font-prompt font-bold text-sm md:text-base text-white">
+                            คำแนะนำ: ลองทดสอบด้วย "ข้อมูลตัวอย่างเริ่มต้น (Dummy Data)"
+                        </h4>
+                        <p class="text-xs text-slate-300 mt-1 leading-relaxed">
+                            เมื่อเปิดแอปครั้งแรก ระบบจะมีคดีตัวอย่าง 3 คดีมาให้ทดลองกดดูปฏิทินและนัดหมายทันที เมื่อเข้าใจการใช้งานแล้ว สามารถกดลบข้อมูลตัวอย่างทั้งหมดออกได้ถาวรที่เมนู <span class="text-orange-400 font-semibold">ตั้งค่า (รูปฟันเฟือง)</span> มุมขวาบน
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+    <!-- ==================== END HOW IT WORKS ==================== -->
+
+    <!-- ==================== INSTALLATION ==================== -->
+    <section id="installation" class="py-16 md:py-24 bg-white relative overflow-hidden border-b border-slate-100">
+        <!-- Subtle Background Elements -->
+        <div class="absolute inset-0 pointer-events-none opacity-30">
+            <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] rounded-full bg-orange-100/40 blur-3xl"></div>
+        </div>
+
+        <div class="max-w-6xl mx-auto px-4 relative z-10">
+            <!-- Section Header -->
+            <div class="text-center max-w-2xl mx-auto mb-12 md:mb-16">
+                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-prompt font-semibold bg-orange-100 text-orange-700 mb-3">
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
+                    </svg>
+                    ไม่ต้องดาวน์โหลดผ่าน Store
+                </span>
+                <h2 class="font-prompt font-bold text-2xl md:text-3xl lg:text-4xl text-slate-900 tracking-tight leading-tight">
+                    ติดตั้งลงหน้าจอโฮม <span class="text-orange-600">ใช้งานได้เหมือนแอปจริง</span>
+                </h2>
+                <p class="text-sm md:text-base text-slate-600 mt-3 font-normal leading-relaxed">
+                    CaseDesk เป็นเว็บแอปพลิเคชันยุคใหม่ (PWA) ที่เพิ่มลงบนหน้าจอหลักของมือถือได้ทันที ไม่เปลืองพื้นที่เครื่อง อัปเดตอัตโนมัติ และเปิดเต็มหน้าจอไร้แถบเบราว์เซอร์
+                </p>
+            </div>
+
+            <!-- Platform Tabs Navigation -->
+            <div class="max-w-3xl mx-auto mb-8">
+                <div class="bg-slate-100 p-1 rounded-2xl flex border border-slate-200/60" role="tablist">
+                    <button onclick="switchInstallTab('ios')" id="tab-btn-ios" class="flex-1 py-3 px-3 md:px-4 rounded-xl font-prompt font-bold text-xs md:text-sm flex items-center justify-center gap-2 transition-all bg-white text-slate-900 shadow-sm border border-slate-200/40" role="tab" aria-selected="true">
+                        <svg class="w-4 h-4 md:w-5 md:h-5 shrink-0" fill="currentColor" viewBox="0 0 24 24">
+                            <path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.81-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M15.97 4.17c.66-.81 1.11-1.93.99-3.06-1 .04-2.11.67-2.83 1.51-.62.72-1.16 1.86-1.02 2.97 1.12.09 2.2-.61 2.86-1.42Z"/>
+                        </svg>
+                        <span>iPhone / iOS (Safari)</span>
+                    </button>
+                    <button onclick="switchInstallTab('android')" id="tab-btn-android" class="flex-1 py-3 px-3 md:px-4 rounded-xl font-prompt font-bold text-xs md:text-sm flex items-center justify-center gap-2 transition-all text-slate-600 hover:text-slate-900" role="tab" aria-selected="false">
+                        <svg class="w-4 h-4 md:w-5 md:h-5 shrink-0 text-emerald-600" fill="currentColor" viewBox="0 0 24 24">
+                            <path d="M17.523 15.3414C17.523 15.8273 17.1325 16.2202 16.6496 16.2202C16.1668 16.2202 15.7763 15.8273 15.7763 15.3414C15.7763 14.8554 16.1668 14.4625 16.6496 14.4625C17.1325 14.4625 17.523 14.8554 17.523 15.3414ZM8.22372 15.3414C8.22372 15.8273 7.83315 16.2202 7.35032 16.2202C6.8675 16.2202 6.47693 15.8273 6.47693 15.3414C6.47693 14.8554 6.8675 14.4625 7.35032 14.4625C7.83315 14.4625 8.22372 14.8554 8.22372 15.3414ZM17.9252 11.2384L19.5383 8.4284C19.6738 8.19236 19.593 7.88775 19.3582 7.75128C19.1235 7.61481 18.8207 7.69614 18.6852 7.93218L17.0428 10.7937C15.4851 10.0844 13.7548 9.68961 11.934 9.68961C10.1132 9.68961 8.38289 10.0844 6.82518 10.7937L5.18281 7.93218C5.04731 7.69614 4.74455 7.61481 4.50979 7.75128C4.27503 7.88775 4.1942 8.19236 4.32971 8.4284L5.94279 11.2384C2.55406 13.0601 0.224168 16.5358 0 20.6552H23.868C23.6438 16.5358 21.3139 13.0601 17.9252 11.2384Z"/>
+                        </svg>
+                        <span>Android (Chrome)</span>
+                    </button>
+                    <button onclick="switchInstallTab('desktop')" id="tab-btn-desktop" class="flex-1 py-3 px-3 md:px-4 rounded-xl font-prompt font-bold text-xs md:text-sm flex items-center justify-center gap-2 transition-all text-slate-600 hover:text-slate-900" role="tab" aria-selected="false">
+                        <svg class="w-4 h-4 md:w-5 md:h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>
+                        </svg>
+                        <span>คอมพิวเตอร์ / PC</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Step Cards Container -->
+            <div class="max-w-4xl mx-auto">
+                
+                <!-- iOS (Safari) Steps Content -->
+                <div id="install-content-ios" class="space-y-6">
+                    <div class="bg-amber-50 border border-amber-200/80 rounded-2xl p-4 text-amber-900 flex items-start gap-3 text-xs md:text-sm">
+                        <svg class="w-5 h-5 text-amber-600 shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/>
+                        </svg>
+                        <div>
+                            <strong class="font-prompt font-bold">สำคัญสำหรับ iOS:</strong> ต้องเปิดด้วยเบราว์เซอร์ <span class="font-bold underline">Safari เท่านั้น</span> (ไม่รองรับการติดตั้งผ่านเบราว์เซอร์ในแอป Line, Facebook หรือ Chrome บน iPhone)
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-4 gap-4 md:gap-5">
+                        <!-- Step 1 -->
+                        <div class="bg-slate-50 rounded-2xl p-5 border border-slate-200/60 relative flex flex-col justify-between">
+                            <div>
+                                <span class="flex items-center justify-center w-7 h-7 rounded-full bg-slate-900 text-white font-prompt font-bold text-xs mb-4">1</span>
+                                <h4 class="font-prompt font-bold text-sm md:text-base text-slate-900 mb-2">เปิดใน Safari</h4>
+                                <p class="text-xs text-slate-500 leading-relaxed">
+                                    แตะเปิดลิงก์แอปในเบราว์เซอร์ <strong class="text-slate-800">Safari</strong> ของ iPhone (รูปไอคอนเข็มทิศ)
+                                </p>
+                            </div>
+                            <div class="mt-4 pt-3 border-t border-slate-200/40 flex justify-center">
+                                <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-[11px] font-prompt text-slate-600 font-medium">
+                                    <svg class="w-3.5 h-3.5 text-blue-500" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15.93c-3.14-.4-5.52-3.13-5.52-6.38 0-.82.16-1.61.44-2.34L13 13.5v4.43zm2.5-3.08l-2.5-1.5V11h2.5v2.35z"/></svg>
+                                    Safari Browser
+                                </span>
+                            </div>
+                        </div>
+
+                        <!-- Step 2 -->
+                        <div class="bg-slate-50 rounded-2xl p-5 border border-slate-200/60 relative flex flex-col justify-between">
+                            <div>
+                                <span class="flex items-center justify-center w-7 h-7 rounded-full bg-slate-900 text-white font-prompt font-bold text-xs mb-4">2</span>
+                                <h4 class="font-prompt font-bold text-sm md:text-base text-slate-900 mb-2">แตะปุ่ม "แชร์"</h4>
+                                <p class="text-xs text-slate-500 leading-relaxed">
+                                    แตะที่ปุ่ม <strong class="text-slate-800">แชร์ (Share)</strong> ไอคอนสี่เหลี่ยมพร้อมลูกศรชี้ขึ้น <span class="inline-block px-1 bg-white border rounded text-xs">📤</span> ตรงแถบด้านล่างของหน้าจอ
+                                </p>
+                            </div>
+                            <div class="mt-4 pt-3 border-t border-slate-200/40 flex justify-center">
+                                <div class="w-10 h-10 rounded-xl bg-slate-200/60 flex items-center justify-center text-blue-600 border border-slate-300/40">
+                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z"/>
+                                    </svg>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Step 3 -->
+                        <div class="bg-slate-50 rounded-2xl p-5 border border-slate-200/60 relative flex flex-col justify-between">
+                            <div>
+                                <span class="flex items-center justify-center w-7 h-7 rounded-full bg-slate-900 text-white font-prompt font-bold text-xs mb-4">3</span>
+                                <h4 class="font-prompt font-bold text-sm md:text-base text-slate-900 mb-2">เพิ่มไปยังหน้าจอโฮม</h4>
+                                <p class="text-xs text-slate-500 leading-relaxed">
+                                    เลื่อนเมนูลงมาแล้วแตะเลือกคำสั่ง <strong class="text-slate-800">"เพิ่มไปยังหน้าจอโฮม" (Add to Home Screen)</strong>
+                                </p>
+                            </div>
+                            <div class="mt-4 pt-3 border-t border-slate-200/40 flex justify-center">
+                                <span class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-white border border-slate-200 text-[11px] font-prompt font-semibold text-slate-700">
+                                    <svg class="w-3.5 h-3.5 text-slate-900" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"/>
+                                    </svg>
+                                    Add to Home Screen
+                                </span>
+                            </div>
+                        </div>
+
+                        <!-- Step 4 -->
+                        <div class="bg-slate-50 rounded-2xl p-5 border border-slate-200/60 relative flex flex-col justify-between">
+                            <div>
+                                <span class="flex items-center justify-center w-7 h-7 rounded-full bg-orange-600 text-white font-prompt font-bold text-xs mb-4">4</span>
+                                <h4 class="font-prompt font-bold text-sm md:text-base text-slate-900 mb-2">แตะ "เพิ่ม" (Add)</h4>
+                                <p class="text-xs text-slate-500 leading-relaxed">
+                                    ตรวจสอบชื่อแอป "สมุดนัดความ" แล้วกด <strong class="text-slate-800">"เพิ่ม" (Add)</strong> ที่มุมบนขวา จะมีไอคอนแอปบนหน้าจอทันที
+                                </p>
+                            </div>
+                            <div class="mt-4 pt-3 border-t border-slate-200/40 flex justify-center">
+                                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-orange-600 text-white text-[11px] font-prompt font-bold shadow-xs">
+                                    เพิ่ม / Add
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Android (Chrome) Steps Content -->
+                <div id="install-content-android" class="hidden space-y-6">
+                    <div class="bg-emerald-50 border border-emerald-200/80 rounded-2xl p-4 text-emerald-900 flex items-start gap-3 text-xs md:text-sm">
+                        <svg class="w-5 h-5 text-emerald-600 shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                        </svg>
+                        <div>
+                            <strong class="font-prompt font-bold">แนะนำสำหรับ Android:</strong> ใช้เบราว์เซอร์ <span class="font-bold underline">Google Chrome</span> ในการติดตั้งเพื่อให้ได้ไอคอนและหน้าต่างเปิดแบบ App Standalone ที่สมบูรณ์แบบ
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-4 gap-4 md:gap-5">
+                        <!-- Step 1 -->
+                        <div class="bg-slate-50 rounded-2xl p-5 border border-slate-200/60 relative flex flex-col justify-between">
+                            <div>
+                                <span class="flex items-center justify-center w-7 h-7 rounded-full bg-slate-900 text-white font-prompt font-bold text-xs mb-4">1</span>
+                                <h4 class="font-prompt font-bold text-sm md:text-base text-slate-900 mb-2">เปิดใน Chrome</h4>
+                                <p class="text-xs text-slate-500 leading-relaxed">
+                                    เปิดลิงก์แอปด้วย <strong class="text-slate-800">Google Chrome</strong> บนมือถือ Android ของคุณ
+                                </p>
+                            </div>
+                            <div class="mt-4 pt-3 border-t border-slate-200/40 flex justify-center">
+                                <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-[11px] font-prompt text-slate-600 font-medium">
+                                    <svg class="w-3.5 h-3.5 text-emerald-600" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 17.93c-3.95-.49-7-3.85-7-7.93 0-.62.08-1.21.21-1.79L9 15v1c0 1.1.9 2 2 2v1.93zm6.9-2.54c-.26-.81-1-1.39-1.9-1.39h-1v-3c0-.55-.45-1-1-1H8v-2h2c.55 0 1-.45 1-1V7h2c1.1 0 2-.9 2-2v-.41c2.93 1.19 5 4.06 5 7.41 0 2.08-.8 3.97-2.1 5.39z"/></svg>
+                                    Google Chrome
+                                </span>
+                            </div>
+                        </div>
+
+                        <!-- Step 2 -->
+                        <div class="bg-slate-50 rounded-2xl p-5 border border-slate-200/60 relative flex flex-col justify-between">
+                            <div>
+                                <span class="flex items-center justify-center w-7 h-7 rounded-full bg-slate-900 text-white font-prompt font-bold text-xs mb-4">2</span>
+                                <h4 class="font-prompt font-bold text-sm md:text-base text-slate-900 mb-2">แตะเมนู 3 จุด</h4>
+                                <p class="text-xs text-slate-500 leading-relaxed">
+                                    แตะที่ปุ่ม <strong class="text-slate-800">เมนู (⋮)</strong> บริเวณมุมบนขวาของเบราว์เซอร์ Chrome
+                                </p>
+                            </div>
+                            <div class="mt-4 pt-3 border-t border-slate-200/40 flex justify-center">
+                                <div class="w-8 h-8 rounded-full bg-slate-200 flex flex-col items-center justify-center gap-0.5 text-slate-700">
+                                    <span class="w-1 h-1 rounded-full bg-slate-800"></span>
+                                    <span class="w-1 h-1 rounded-full bg-slate-800"></span>
+                                    <span class="w-1 h-1 rounded-full bg-slate-800"></span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Step 3 -->
+                        <div class="bg-slate-50 rounded-2xl p-5 border border-slate-200/60 relative flex flex-col justify-between">
+                            <div>
+                                <span class="flex items-center justify-center w-7 h-7 rounded-full bg-slate-900 text-white font-prompt font-bold text-xs mb-4">3</span>
+                                <h4 class="font-prompt font-bold text-sm md:text-base text-slate-900 mb-2">เลือก "ติดตั้งแอป"</h4>
+                                <p class="text-xs text-slate-500 leading-relaxed">
+                                    แตะเลือกเมนู <strong class="text-slate-800">"ติดตั้งแอป" (Install app)</strong> หรือ <strong class="text-slate-800">"เพิ่มลงในหน้าจอหลัก"</strong>
+                                </p>
+                            </div>
+                            <div class="mt-4 pt-3 border-t border-slate-200/40 flex justify-center">
+                                <span class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-white border border-slate-200 text-[11px] font-prompt font-semibold text-slate-700">
+                                    <svg class="w-3.5 h-3.5 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
+                                    </svg>
+                                    ติดตั้งแอป / Install App
+                                </span>
+                            </div>
+                        </div>
+
+                        <!-- Step 4 -->
+                        <div class="bg-slate-50 rounded-2xl p-5 border border-slate-200/60 relative flex flex-col justify-between">
+                            <div>
+                                <span class="flex items-center justify-center w-7 h-7 rounded-full bg-orange-600 text-white font-prompt font-bold text-xs mb-4">4</span>
+                                <h4 class="font-prompt font-bold text-sm md:text-base text-slate-900 mb-2">กดยืนยัน "ติดตั้ง"</h4>
+                                <p class="text-xs text-slate-500 leading-relaxed">
+                                    กดปุ่ม <strong class="text-slate-800">"ติดตั้ง" (Install)</strong> บนหน้าต่างแจ้งเตือน ระบบจะสร้างไอคอนแอปบนหน้าจอโฮมทันที
+                                </p>
+                            </div>
+                            <div class="mt-4 pt-3 border-t border-slate-200/40 flex justify-center">
+                                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-orange-600 text-white text-[11px] font-prompt font-bold shadow-xs">
+                                    ติดตั้ง / Install
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Desktop Content -->
+                <div id="install-content-desktop" class="hidden space-y-6">
+                    <div class="bg-slate-50 rounded-2xl p-6 border border-slate-200/70">
+                        <div class="flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+                            <div class="space-y-2 max-w-lg">
+                                <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-prompt font-semibold bg-indigo-100 text-indigo-700">
+                                    PC / Mac / Notebook
+                                </span>
+                                <h4 class="font-prompt font-bold text-base md:text-lg text-slate-900">ติดตั้งบนคอมพิวเตอร์ผ่าน Google Chrome / Microsoft Edge</h4>
+                                <p class="text-xs md:text-sm text-slate-500 leading-relaxed">
+                                    หากคุณใช้คอมพิวเตอร์ สามารถติดตั้งเป็นโปรแกรมเดสก์ท็อปแยกต่างหากได้ ไม่ต้องเปิดเบราว์เซอร์ค้างไว้
+                                </p>
+                                <ul class="space-y-2 mt-3 text-xs md:text-sm text-slate-600">
+                                    <li class="flex items-center gap-2">
+                                        <span class="w-5 h-5 rounded-full bg-slate-900 text-white text-[10px] font-bold flex items-center justify-center">1</span>
+                                        <span>สังเกตไอคอน <strong class="text-slate-800">"ติดตั้งแอป" (รูปจอคอมพิวเตอร์พร้อมลูกศรลง 📥)</strong> ที่แถบกรอก URL ด้านขวาบน</span>
+                                    </li>
+                                    <li class="flex items-center gap-2">
+                                        <span class="w-5 h-5 rounded-full bg-slate-900 text-white text-[10px] font-bold flex items-center justify-center">2</span>
+                                        <span>คลิกไอคอนดังกล่าว หรือคลิกเมนู 3 จุด (⋮) เลือก <strong class="text-slate-800">"ติดตั้งสมุดนัดความ"</strong></span>
+                                    </li>
+                                    <li class="flex items-center gap-2">
+                                        <span class="w-5 h-5 rounded-full bg-slate-900 text-white text-[10px] font-bold flex items-center justify-center">3</span>
+                                        <span>กด <strong class="text-orange-600">"ติดตั้ง" (Install)</strong> แอปจะเปิดขึ้นมาเป็นหน้าต่างแยกที่ทำงานได้รวดเร็ว</span>
+                                    </li>
+                                </ul>
+                            </div>
+                            <div class="w-full md:w-64 bg-white p-4 rounded-xl border border-slate-200 shadow-2xs flex flex-col items-center text-center shrink-0">
+                                <div class="w-12 h-12 rounded-xl bg-orange-50 text-orange-600 flex items-center justify-center mb-3">
+                                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>
+                                    </svg>
+                                </div>
+                                <span class="font-prompt font-bold text-xs text-slate-900">ไอคอนติดตั้งบน Desktop</span>
+                                <p class="text-[10px] text-slate-400 mt-1 leading-snug">ปรากฏอยู่บริเวณด้านขวาของแถบ Address Bar (URL)</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- App Features Highlights Banner -->
+            <div class="mt-12 max-w-4xl mx-auto bg-slate-900 text-white rounded-2xl p-6 md:p-8 border border-slate-800 relative overflow-hidden">
+                <!-- Subtle accent -->
+                <div class="absolute -right-12 -bottom-12 w-48 h-48 rounded-full bg-orange-600/10 blur-2xl"></div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-6 relative z-10">
+                    <div class="flex items-start gap-3">
+                        <div class="w-10 h-10 rounded-xl bg-slate-800 text-orange-400 flex items-center justify-center shrink-0">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z"/>
+                            </svg>
+                        </div>
+                        <div>
+                            <h5 class="font-prompt font-bold text-xs md:text-sm text-white">ทำงานเต็มหน้าจอ</h5>
+                            <p class="text-[11px] text-slate-400 mt-1 leading-relaxed">แสดงผลเต็มจอไร้แถบ URL ไร้รอยต่อ เหมือนแอปพลิเคชันจาก App Store</p>
+                        </div>
+                    </div>
+                    <div class="flex items-start gap-3">
+                        <div class="w-10 h-10 rounded-xl bg-slate-800 text-orange-400 flex items-center justify-center shrink-0">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/>
+                            </svg>
+                        </div>
+                        <div>
+                            <h5 class="font-prompt font-bold text-xs md:text-sm text-white">ทำงาน Offline 100%</h5>
+                            <p class="text-[11px] text-slate-400 mt-1 leading-relaxed">บันทึกข้อมูลและเปิดดูปฏิทินในศาลหรือสถานที่ไม่มีเน็ตได้ทันที</p>
+                        </div>
+                    </div>
+                    <div class="flex items-start gap-3">
+                        <div class="w-10 h-10 rounded-xl bg-slate-800 text-orange-400 flex items-center justify-center shrink-0">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/>
+                            </svg>
+                        </div>
+                        <div>
+                            <h5 class="font-prompt font-bold text-xs md:text-sm text-white">เบา ไม่หนักเครื่อง</h5>
+                            <p class="text-[11px] text-slate-400 mt-1 leading-relaxed">ขนาดไฟล์ไม่ถึง 1MB ไม่กินความจำเครื่อง และอัปเดตแบบไร้กังวล</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Launch App CTA -->
+            <div class="mt-12 text-center">
+                <a href="app.html" target="_blank" class="inline-flex items-center gap-2.5 bg-orange-600 hover:bg-orange-700 active:scale-98 text-white font-prompt font-bold text-sm md:text-base px-8 py-4 rounded-2xl shadow-lg shadow-orange-600/25 transition-all">
+                    <span>เปิดใช้งาน "สมุดนัดความ" ทันที</span>
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/>
+                    </svg>
+                </a>
+                <p class="text-[11px] md:text-xs text-slate-400 mt-3 font-normal">
+                    หรือคลิกเพื่อทดลองใช้งานบนเว็บก่อนติดตั้ง | รองรับการสำรองข้อมูล (Export JSON) ตลอดเวลา
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Tab Switcher JavaScript -->
+    <script>
+        function switchInstallTab(platform) {
+            // Tab buttons
+            const platforms = ['ios', 'android', 'desktop'];
+            platforms.forEach(p => {
+                const btn = document.getElementById(`tab-btn-${p}`);
+                const content = document.getElementById(`install-content-${p}`);
+                
+                if (p === platform) {
+                    btn.className = "flex-1 py-3 px-3 md:px-4 rounded-xl font-prompt font-bold text-xs md:text-sm flex items-center justify-center gap-2 transition-all bg-white text-slate-900 shadow-sm border border-slate-200/40";
+                    btn.setAttribute('aria-selected', 'true');
+                    if (content) content.classList.remove('hidden');
+                } else {
+                    btn.className = "flex-1 py-3 px-3 md:px-4 rounded-xl font-prompt font-bold text-xs md:text-sm flex items-center justify-center gap-2 transition-all text-slate-600 hover:text-slate-900";
+                    btn.setAttribute('aria-selected', 'false');
+                    if (content) content.classList.add('hidden');
+                }
+            });
+        }
+    </script>
+    <!-- ==================== END INSTALLATION ==================== -->
+
+    <!-- ==================== FOOTER ==================== -->
+    <footer class="bg-slate-950 text-slate-300 border-t border-slate-800/80">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 md:py-16">
+            <div class="grid grid-cols-1 md:grid-cols-12 gap-10 pb-10 border-b border-slate-800/80">
+                
+                <!-- Brand & Description -->
+                <div class="md:col-span-5 space-y-4">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-xl bg-orange-600 flex items-center justify-center shadow-md font-prompt font-bold text-white text-base">
+                            CD
+                        </div>
+                        <div>
+                            <span class="font-prompt font-bold text-lg text-white leading-tight block">CaseDesk</span>
+                            <span class="text-[11px] text-slate-400 font-medium tracking-wider block">สมุดนัดความสำหรับทนายความ</span>
+                        </div>
+                    </div>
+                    <p class="text-xs sm:text-sm text-slate-400 leading-relaxed max-w-md">
+                        ระบบจัดระเบียบแฟ้มคดีและปฏิทินนัดหมายศาลแบบ Offline-First ออกแบบเฉพาะเพื่อวิชาชีพทนายความไทย ทำงานรวดเร็วในเครื่องเดียว ไม่ต้องสมัครสมาชิก และไม่ส่งข้อมูลขึ้นคลาวด์
+                    </p>
+                    <div class="pt-1">
+                        <a href="app.html" class="inline-flex items-center gap-2 bg-orange-600 hover:bg-orange-500 active:scale-95 text-white font-prompt font-semibold text-xs sm:text-sm px-4 py-2.5 rounded-xl transition-all shadow-md shadow-orange-600/20">
+                            <span>เปิดใช้งาน "สมุดนัดความ" ทันที</span>
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/>
+                            </svg>
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Quick Links -->
+                <div class="md:col-span-3 space-y-3">
+                    <h4 class="font-prompt font-bold text-sm text-white uppercase tracking-wider">เมนูนำทาง</h4>
+                    <ul class="space-y-2.5 text-xs sm:text-sm text-slate-400">
+                        <li>
+                            <a href="#features" class="hover:text-orange-400 transition-colors">ฟีเจอร์เด่นของระบบ</a>
+                        </li>
+                        <li>
+                            <a href="#how-it-works" class="hover:text-orange-400 transition-colors">วิธีใช้งานใน 4 ขั้นตอน</a>
+                        </li>
+                        <li>
+                            <a href="#installation" class="hover:text-orange-400 transition-colors">วิธีติดตั้งลงมือถือ (PWA)</a>
+                        </li>
+                        <li>
+                            <a href="app.html" class="hover:text-orange-400 transition-colors">เข้าสู่หน้าสมุดนัดความ</a>
+                        </li>
+                    </ul>
+                </div>
+
+                <!-- Privacy & Data Notice -->
+                <div class="md:col-span-4 space-y-3">
+                    <h4 class="font-prompt font-bold text-sm text-white uppercase tracking-wider">ข้อแนะนำด้านข้อมูลและความปลอดภัย</h4>
+                    <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 space-y-2.5 text-xs text-slate-400 leading-relaxed">
+                        <p class="flex items-start gap-2">
+                            <span class="text-emerald-400 shrink-0 mt-0.5">●</span>
+                            <span><strong class="text-slate-200">ความเป็นส่วนตัว 100%:</strong> ข้อมูลคดีและนัดหมายทั้งหมดถูกบันทึกไว้ในอุปกรณ์ของคุณเท่านั้น ไม่มีการส่งข้อมูลไปยังเซิร์ฟเวอร์ภายนอก</span>
+                        </p>
+                        <p class="flex items-start gap-2">
+                            <span class="text-amber-400 shrink-0 mt-0.5">●</span>
+                            <span><strong class="text-slate-200">สำรองข้อมูลสม่ำเสมอ:</strong> แนะนำให้กดส่งออกไฟล์สำรอง (<span class="text-slate-200 font-medium">Export JSON</span>) เก็บไว้เป็นระยะ เพื่อป้องกันข้อมูลสูญหายหากล้างแคชเบราว์เซอร์หรือเปลี่ยนเครื่อง</span>
+                        </p>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Bottom Copyright Bar -->
+            <div class="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500">
+                <p>© 2569–2570 CaseDesk (สมุดนัดความ). สงวนลิขสิทธิ์ • ใช้งานฟรี ไม่มีโฆษณา</p>
+                <p class="text-[11px] text-slate-500 text-center sm:text-right">
+                    ข้อมูลวันหยุดอ้างอิงตามปฏิทินวันหยุดราชการศาลยุติธรรม พ.ศ. 2570 (23 วัน)
+                </p>
+            </div>
+        </div>
+    </footer>
+    <!-- ==================== END FOOTER ==================== -->
+
+<!-- ==================== BACK TO TOP BUTTON ==================== -->
+<button id="back-to-top"
+        onclick="window.scrollTo({ top: 0, behavior: 'smooth' })"
+        aria-label="เลื่อนกลับด้านบน"
+        class="fixed bottom-5 right-5 z-40 w-11 h-11 rounded-full bg-slate-900/90 hover:bg-orange-600 text-white border border-slate-700/80 shadow-lg backdrop-blur-sm flex items-center justify-center opacity-0 pointer-events-none translate-y-2 transition-all duration-300">
+    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 15l7-7 7 7"/>
+    </svg>
+</button>
+
+<script>
+    // แสดง/ซ่อนปุ่มเลื่อนกลับด้านบนเมื่อเลื่อนหน้าจอลงมา
+    const backToTopBtn = document.getElementById('back-to-top');
+    window.addEventListener('scroll', () => {
+        if (!backToTopBtn) return;
+        if (window.scrollY > 400) {
+            backToTopBtn.classList.remove('opacity-0', 'pointer-events-none', 'translate-y-2');
+            backToTopBtn.classList.add('opacity-100', 'translate-y-0');
+        } else {
+            backToTopBtn.classList.add('opacity-0', 'pointer-events-none', 'translate-y-2');
+            backToTopBtn.classList.remove('opacity-100', 'translate-y-0');
+        }
+    }, { passive: true });
+</script>
+
+</body>
+</html>
